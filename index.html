@@ -114,9 +114,9 @@ footer a { color: inherit; }
   </div>
 
   <section class="cards" id="cards">
-    <div class="card"><div class="k"><i style="background:var(--mep)"></i>Dólar MEP</div><div class="v" id="c-mep">—</div><div class="d" id="d-mep">&nbsp;</div></div>
-    <div class="card"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div></div>
-    <div class="card"><div class="k"><i style="background:var(--canje)"></i>Canje</div><div class="v" id="c-canje">—</div><div class="d" id="d-canje">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--mep)"></i>Dólar MEP</div><div class="v" id="c-mep">—</div><div class="d" id="d-mep">&nbsp;</div><div class="d" id="y-mep">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div><div class="d" id="y-ccl">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--canje)"></i>Canje</div><div class="v" id="c-canje">—</div><div class="d" id="d-canje">&nbsp;</div><div class="d" id="y-canje">&nbsp;</div></div>
   </section>
 
   <section class="panel" id="p-hoy">
@@ -272,6 +272,15 @@ footer a { color: inherit; }
       if (k === 'canje') { const pb = Math.round((a - b) * 10000); return [(pb > 0 ? '+' : '') + pb + ' pb', pb]; }
       const v = a / b - 1; return [(v > 0 ? '+' : '') + fmtPct(v), v];
     };
+    // Acumulado del año: contra el último cierre del año anterior
+    const ytd = (k, valor, fecha) => {
+      const yEl = document.getElementById('y-' + k), anio = fecha.slice(0, 4);
+      let b = -1;
+      for (let x = s.length - 1; x >= 0; x--) if (s[x].fecha < anio + '-01-01' && s[x][k] != null) { b = x; break; }
+      if (b < 0) { yEl.textContent = ' '; return; }
+      const [t, sg] = variacion(k, valor, s[b][k]);
+      pintar(yEl, 'En ' + anio + ' (YTD)', t, sg, '');
+    };
     [['mep', fmtP], ['ccl', fmtP], ['canje', fmtPct]].forEach(([k, f]) => {
       const dEl = document.getElementById('d-' + k);
       if (usarHoy) {
@@ -281,12 +290,14 @@ footer a { color: inherit; }
           const pre = 'Hoy ' + h.hhmm + ' (~20 min de demora)';
           if (i >= 0) { const [t, sg] = variacion(k, h[k], s[i][k]); pintar(dEl, pre, t, sg, ' vs cierre ' + fFecha(s[i].fecha)); }
           else pintar(dEl, pre);
+          ytd(k, h[k], h.fecha);
           return;
         }
       }
       const i = lastOf(k), j = i >= 0 ? prevOf(k, i) : -1;
       document.getElementById('c-' + k).textContent = i >= 0 ? f(s[i][k]) : '—';
-      if (i < 0) { dEl.textContent = ' '; return; }
+      if (i < 0) { dEl.textContent = ' '; document.getElementById('y-' + k).textContent = ' '; return; }
+      ytd(k, s[i][k], s[i].fecha);
       const pre = 'Al ' + fFecha(s[i].fecha);
       if (j >= 0) { const [t, sg] = variacion(k, s[i][k], s[j][k]); pintar(dEl, pre, t, sg, ' vs rueda anterior'); }
       else pintar(dEl, pre);
