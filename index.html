@@ -13,7 +13,7 @@
 :root {
   --bg: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
-  --up: #b42318; --down: #006c10;
+  --up: #b42318; --down: #006c10; --pos: #0a8f2a; --neg: #d92d20;
   --mep: #257de0; --ccl: #f47230; --canje: #00b894;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
@@ -22,14 +22,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
     --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
-    --up: #f2786d; --down: #53c556;
+    --up: #f2786d; --down: #53c556; --pos: #4cc764; --neg: #f2786d;
     --mep: #338ced; --ccl: #e76624; --canje: #00a888;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
   --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
-  --up: #f2786d; --down: #53c556;
+  --up: #f2786d; --down: #53c556; --pos: #4cc764; --neg: #f2786d;
   --mep: #338ced; --ccl: #e76624; --canje: #00a888;
 }
 * { box-sizing: border-box; }
@@ -37,6 +37,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--s
 .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 20px; }
 h1 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0; text-align: center; display: flex; justify-content: center; align-items: center; gap: .45em; flex-wrap: wrap; }
 h1 svg { width: 1.4em; height: .93em; border: 1px solid var(--ring); border-radius: 2px; flex: none; }
+@media (max-width: 560px) { h1 { font-size: clamp(14px, 4.4vw, 22px); flex-wrap: nowrap; gap: .35em; white-space: nowrap; } }
+#ultimo { white-space: nowrap; }
 .lead { margin: 6px auto 0; text-align: center; color: var(--ink-2); max-width: 70ch; }
 .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; align-items: center; }
 .seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -45,11 +47,12 @@ h1 svg { width: 1.4em; height: .93em; border: 1px solid var(--ring); border-radi
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px; text-align: center; }
-.card .k { font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
-.card .k i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.card .k { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.card .k i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
 .card .v { font-family: var(--serif); font-size: 28px; margin: 4px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .card .d { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.up { color: var(--up); } .down { color: var(--down); }
+.card .d .var { font-weight: 700; color: var(--ink); }
+.card .d .var.pos { color: var(--pos); } .card .d .var.neg { color: var(--neg); }
 .panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px; min-width: 0; }
 .panel h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
 .panel .sub { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
@@ -90,7 +93,7 @@ footer a { color: inherit; }
 <div class="wrap">
   <header>
     <h1><svg viewBox="0 0 18 12" role="img" aria-label="Bandera argentina"><rect width="18" height="12" fill="#74ACDF"/><rect y="4" width="18" height="4" fill="#fff"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg>DÓLAR MEP, CABLE Y CANJE <span aria-hidden="true">💵</span></h1>
-    <p class="lead">Precio de cierre a 24 hs en BYMA. MEP = bono en pesos / bono en dólares (D). Cable = bono en pesos / bono en cable (C). Canje = cable / MEP − 1. <span id="ultimo"></span></p>
+    <p class="lead">Con AL30 y GD30 en BYMA: cierre de cada rueda y evolución del día cada 2 minutos. <span id="ultimo"></span></p>
   </header>
 
   <div class="controls">
@@ -255,47 +258,38 @@ footer a { color: inherit; }
     const prevOf = (k, i) => { for (let j = i - 1; j >= 0; j--) if (s[j][k] != null) return j; return -1; };
     const ultDiario = s.length ? s[s.length - 1].fecha : '';
     const usarHoy = sh.length && sh[0].fecha > ultDiario;
+    // Variación en negrita: verde si sube, rojo si baja
+    const pintar = (dEl, pre, vari, signo, post) => {
+      dEl.className = 'd';
+      dEl.replaceChildren(pre);
+      if (vari == null) return;
+      const b = document.createElement('span');
+      b.className = 'var' + (signo > 0 ? ' pos' : signo < 0 ? ' neg' : '');
+      b.textContent = (signo > 0 ? '▲ ' : signo < 0 ? '▼ ' : '') + vari;
+      dEl.append(' · ', b, post);
+    };
+    const variacion = (k, a, b) => {
+      if (k === 'canje') { const pb = Math.round((a - b) * 10000); return [(pb > 0 ? '+' : '') + pb + ' pb', pb]; }
+      const v = a / b - 1; return [(v > 0 ? '+' : '') + fmtPct(v), v];
+    };
     [['mep', fmtP], ['ccl', fmtP], ['canje', fmtPct]].forEach(([k, f]) => {
+      const dEl = document.getElementById('d-' + k);
       if (usarHoy) {
         const h = [...sh].reverse().find((r) => r[k] != null), i = lastOf(k);
         if (h) {
           document.getElementById('c-' + k).textContent = f(h[k]);
-          const dEl = document.getElementById('d-' + k);
-          let txt = 'Hoy ' + h.hhmm + ' (~20 min de demora)', cls = 'd';
-          if (i >= 0) {
-            if (k === 'canje') {
-              const pb = Math.round((h[k] - s[i][k]) * 10000);
-              txt += ' · ' + (pb > 0 ? '+' : '') + pb + ' pb';
-              cls += pb > 0 ? ' up' : pb < 0 ? ' down' : '';
-            } else {
-              const v = h[k] / s[i][k] - 1;
-              txt += ' · ' + (v > 0 ? '+' : '') + fmtPct(v);
-              cls += v > 0 ? ' up' : v < 0 ? ' down' : '';
-            }
-            txt += ' vs cierre ' + fFecha(s[i].fecha);
-          }
-          dEl.textContent = txt; dEl.className = cls;
+          const pre = 'Hoy ' + h.hhmm + ' (~20 min de demora)';
+          if (i >= 0) { const [t, sg] = variacion(k, h[k], s[i][k]); pintar(dEl, pre, t, sg, ' vs cierre ' + fFecha(s[i].fecha)); }
+          else pintar(dEl, pre);
           return;
         }
       }
       const i = lastOf(k), j = i >= 0 ? prevOf(k, i) : -1;
       document.getElementById('c-' + k).textContent = i >= 0 ? f(s[i][k]) : '—';
-      const dEl = document.getElementById('d-' + k);
-      if (i < 0) { dEl.textContent = ' '; return; }
-      let txt = 'Al ' + fFecha(s[i].fecha), cls = 'd';
-      if (j >= 0) {
-        if (k === 'canje') {
-          const pb = Math.round((s[i][k] - s[j][k]) * 10000);
-          txt += ' · ' + (pb > 0 ? '+' : '') + pb + ' pb';
-          cls += pb > 0 ? ' up' : pb < 0 ? ' down' : '';
-        } else {
-          const v = s[i][k] / s[j][k] - 1;
-          txt += ' · ' + (v > 0 ? '+' : '') + fmtPct(v);
-          cls += v > 0 ? ' up' : v < 0 ? ' down' : '';
-        }
-        txt += ' vs rueda anterior';
-      }
-      dEl.textContent = txt; dEl.className = cls;
+      if (i < 0) { dEl.textContent = ' '; return; }
+      const pre = 'Al ' + fFecha(s[i].fecha);
+      if (j >= 0) { const [t, sg] = variacion(k, s[i][k], s[j][k]); pintar(dEl, pre, t, sg, ' vs rueda anterior'); }
+      else pintar(dEl, pre);
     });
   }
 
