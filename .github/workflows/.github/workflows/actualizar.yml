@@ -1,0 +1,151 @@
+"""Actualiza los precios diarios de AL30 y GD30 (pesos, MEP y cable) desde Open BYMA Data.
+
+Corre en GitHub Actions de lunes a viernes. Cada corrida vuelve a bajar toda la serie
+desde el 1/1/2025, así que si un día falla, se completa solo al día siguiente.
+
+Guarda data/series.json: una fila por rueda
+  {fecha, al30, al30d, al30c, gd30, gd30d, gd30c}   (precios de cierre a 24 hs, cada 100 VN)
+La página calcula MEP = pesos / D, cable = pesos / C y canje = cable / MEP - 1.
+"""
+
+import datetime as dt
+import json
+import statistics
+import sys
+import time
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import requests
+import urllib3
+
+TZ = ZoneInfo("America/Argentina/Buenos_Aires")
+DATA = Path(__file__).resolve().parent.parent / "data"
+DESDE = dt.date(2025, 1, 1)
+BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free"
+UA = {"User-Agent": "Mozilla/5.0 (dolar-mep-ccl)", "Accept": "application/json"}
+BONOS = ["al30", "gd30"]
+ESPECIES = [f"{b}{s}" for b in BONOS for s in ("", "d", "c")]
+
+urllib3.disable_warnings()  # el certificado de BYMA suele venir con la cadena incompleta
+mensajes = []
+
+
+def log(msg):
+    print(msg, flush=True)
+    mensajes.append(msg)
+
+
+def pedir(metodo, url, intentos=5, **kw):
+    """HTTP con reintentos: BYMA responde 400 al azar cuando está cargado."""
+    ultimo = None
+    for i in range(intentos):
+        try:
+            r = requests.request(metodo, url, headers=UA, timeout=40, verify=False, **kw)
+            if r.status_code in (400, 408, 429) or r.status_code >= 500:
+                ultimo = f"HTTP {r.status_code}"
+            else:
+                r.raise_for_status()
+                return r
+        except requests.RequestException as e:
+            ultimo = str(e)
+        time.sleep(3 * (i + 1))
+    raise RuntimeError(f"{url}: {ultimo}")
+
+
+def historia(especie, hoy):
+    desde = int(dt.datetime.combine(DESDE, dt.time(0, 0), TZ).timestamp())
+    hasta = int(dt.datetime.combine(hoy, dt.time(23, 59), TZ).timestamp())
+    r = pedir("GET", f"{BYMA}/chart/historical-series/history",
+              params={"symbol": f"{especie.upper()} 24HS", "resolution": "D", "from": desde, "to": hasta})
+    js = r.json()
+    if js.get("s") != "ok" or not js.get("t"):
+        raise RuntimeError(f"{especie.upper()}: respuesta sin datos ({str(js)[:200]})")
+    return {dt.datetime.fromtimestamp(t, TZ).date().isoformat(): float(c)
+            for t, c in zip(js["t"], js["c"]) if c and float(c) > 0}
+
+
+def panel_hoy():
+    """Plan B: foto del panel de títulos públicos a 24 hs (solo da el día)."""
+    body = {"excludeZeroPxAndQty": True, "T1": True, "T0": False, "Content-Type": "application/json"}
+    js = pedir("POST", f"{BYMA}/public-bonds", json=body).json()
+    regs = js.get("data", js) if isinstance(js, dict) else js
+    out = {}
+    for reg in regs or []:
+        low = {k.lower(): v for k, v in reg.items()}
+        sim = str(low.get("symbol", "")).lower()
+        plazo = str(low.get("settlementtype", low.get("settlement", "")))
+        if sim in ESPECIES and plazo in ("2", "24HS", "24hs"):
+            p = low.get("closingprice") or low.get("trade")
+            if p:
+                out[sim] = float(p)
+    return out
+
+
+def limpiar(filas):
+    """Descarta precios D o C que dan un MEP o cable fuera de línea (más de 8% contra la mediana de ±5 ruedas)."""
+    for b in BONOS:
+        for s, nombre in (("d", "MEP"), ("c", "cable")):
+            idx = [i for i, f in enumerate(filas) if f.get(b) and f.get(b + s)]
+            tc = {i: filas[i][b] / filas[i][b + s] for i in idx}
+            for k, i in enumerate(idx):
+                vecinos = [tc[j] for j in idx[max(0, k - 5):k + 6] if j != i]
+                if len(vecinos) >= 4:
+                    med = statistics.median(vecinos)
+                    if abs(tc[i] / med - 1) > 0.08:
+                        log(f"{filas[i]['fecha']}: {nombre} {b.upper()} fuera de línea ({tc[i]:.0f} vs {med:.0f}), se descarta.")
+                        filas[i][b + s] = None
+    return filas
+
+
+def main():
+    hoy = dt.datetime.now(TZ).date()
+    if hoy.weekday() >= 5 and "--forzar" not in sys.argv:
+        print("Fin de semana: no hay rueda.")
+        return
+
+    previo = json.loads((DATA / "series.json").read_text(encoding="utf-8"))
+    por_fecha = {f["fecha"]: dict(f) for f in previo}
+    estado = {}
+
+    for esp in ESPECIES:
+        try:
+            serie = historia(esp, hoy)
+            for fecha, precio in serie.items():
+                por_fecha.setdefault(fecha, {"fecha": fecha})[esp] = precio
+            estado[esp] = "ok"
+            print(f"{esp.upper()}: {len(serie)} ruedas, última {max(serie)}")
+        except Exception as e:
+            estado[esp] = "error"
+            log(f"{esp.upper()} (histórico): {e}")
+
+    if any(v == "error" for v in estado.values()):
+        try:
+            hoy_px = panel_hoy()
+            fila = por_fecha.setdefault(hoy.isoformat(), {"fecha": hoy.isoformat()})
+            for esp, p in hoy_px.items():
+                if estado.get(esp) == "error":
+                    fila[esp] = p
+                    estado[esp] = "panel"
+            print(f"Panel del día: {hoy_px}")
+        except Exception as e:
+            log(f"Panel del día: {e}")
+
+    filas = [por_fecha[f] for f in sorted(por_fecha) if f >= DESDE.isoformat()]
+    for f in filas:
+        for esp in ESPECIES:
+            f.setdefault(esp, None)
+    filas = limpiar(filas)
+
+    (DATA / "series.json").write_text(json.dumps(filas, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    (DATA / "status.json").write_text(json.dumps({
+        "actualizado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ultimaRueda": filas[-1]["fecha"] if filas else None,
+        "fuentes": estado,
+        "mensajes": mensajes,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("Estado:", estado)
+
+
+if __name__ == "__main__":
+    main()
