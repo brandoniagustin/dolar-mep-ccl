@@ -1,1 +1,15 @@
-{"actualizado": null, "ultimaRueda": null, "fuentes": {}, "mensajes": ["Todavía no corrió la primera actualización."]}
+{
+ "actualizado": "2026-11-28T21:14:19Z",
+ "ultimaRueda": "2026-11-27",
+ "fuentes": {
+  "al30": "ok",
+  "al30d": "ok",
+  "al30c": "ok",
+  "gd30": "ok",
+  "gd30d": "ok",
+  "gd30c": "ok"
+ },
+ "mensajes": [
+  "2025-09-18: cable GD30 fuera de línea (1589 vs 1461), se descarta."
+ ]
+}
