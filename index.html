@@ -90,6 +90,7 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
 .live.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; animation: lat 1.6s ease-in-out infinite; }
 @keyframes lat { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .live.on::before { animation: none; } }
+.rango-panel { margin: 4px 0 10px; }
 .toggles { align-items: center; gap: 6px; margin-bottom: 8px; }
 .toggles .lbl { font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
 .toggles button { font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
@@ -112,15 +113,6 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
       <button data-v="al30" aria-pressed="true">AL30</button>
       <button data-v="gd30" aria-pressed="false">GD30</button>
     </div>
-    <div class="seg" id="rango" role="group" aria-label="Período">
-      <span class="lbl">Período</span>
-      <button data-v="1M" aria-pressed="false">1M</button>
-      <button data-v="3M" aria-pressed="false">3M</button>
-      <button data-v="6M" aria-pressed="true">6M</button>
-      <button data-v="1A" aria-pressed="false">1A</button>
-      <button data-v="YTD" aria-pressed="false">Este año</button>
-      <button data-v="ALL" aria-pressed="false">Desde 2025</button>
-    </div>
   </div>
 
   <section class="cards" id="cards">
@@ -140,6 +132,15 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
   <section class="panel" id="p-precios">
     <h2>MEP, cable y canje</h2>
     <p class="sub">Cierre de cada rueda. MEP y cable en pesos por dólar (eje izquierdo); canje en % (eje derecho). Tocá cada serie para mostrarla u ocultarla.</p>
+    <div class="seg rango-panel" id="rango" role="group" aria-label="Período">
+      <span class="lbl">Período</span>
+      <button data-v="1M" aria-pressed="false">1M</button>
+      <button data-v="3M" aria-pressed="false">3M</button>
+      <button data-v="6M" aria-pressed="true">6M</button>
+      <button data-v="1A" aria-pressed="false">1A</button>
+      <button data-v="YTD" aria-pressed="false">Este año</button>
+      <button data-v="ALL" aria-pressed="false">Desde 2025</button>
+    </div>
     <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button></div>
     <div class="chart" id="ch-precios"></div>
     <div class="firma">Agustín Brandoni · @brandoniagustin</div>
@@ -163,7 +164,7 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
     <div>Fuente: precios de cierre de AL30, AL30D, AL30C, GD30, GD30D y GD30C a 24 hs de <a href="https://open.bymadata.com.ar/" rel="noopener">Open BYMA Data</a>.</div>
     <div>Datos actualizados: <span id="actualizado">—</span>. Se actualiza solo de lunes a viernes después del cierre.</div>
     <div id="errores" class="err" hidden></div>
-    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión. Informe elaborado por Agustín Brandoni, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
+    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión. Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
   </footer>
 </div>
 
