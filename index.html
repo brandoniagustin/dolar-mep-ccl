@@ -260,9 +260,9 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 
   function renderHoy(sh) {
     estadoHoy(sh);
-    const dom = [new Date(Date.UTC(2000, 0, 1, 11, 0)), new Date(Date.UTC(2000, 0, 1, 17, 0))];
+    const dom = [new Date(Date.UTC(2000, 0, 1, 10, 30)), new Date(Date.UTC(2000, 0, 1, 17, 0))];
     const hhmm = (d) => d.toISOString().slice(11, 16);
-    const vacio = state.hoyMsg || 'Todavía no hay precios del día. Se cargan solos a partir de las 11 hs.';
+    const vacio = state.hoyMsg || 'Todavía no hay precios del día. Se cargan solos a partir de las 10:30.';
     grafico(document.getElementById('ch-hoy'), sh, state.ver.hoy, { xDomain: dom, tickFmt: hhmm, vacio, height: 320,
       titulo: (d) => d.hhmm + ' hs' + (d.hora ? ' (operado ' + d.hora.slice(0, 5) + ')' : ''),
       aria: 'Dólar MEP, cable y canje de hoy, cada 2 minutos' });
