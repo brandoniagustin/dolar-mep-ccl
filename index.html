@@ -47,6 +47,9 @@ h1 svg { width: 1.4em; height: .93em; border: 1px solid var(--ring); border-radi
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px; text-align: center; }
+.mkt { display: block; width: fit-content; margin: 3px auto 0; font-size: 12px; font-weight: 600; }
+.mkt::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 0; }
+.mkt.abierto { color: var(--pos); } .mkt.cerrado { color: var(--neg); }
 .card .k { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
 .card .k i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
 .card .v { font-family: var(--serif); font-size: 28px; margin: 4px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -119,7 +122,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     <div class="card"><div class="k"><i style="background:var(--mep)"></i>Dólar MEP</div><div class="v" id="c-mep">—</div><div class="d" id="d-mep">&nbsp;</div><div class="d" id="y-mep">&nbsp;</div></div>
     <div class="card"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div><div class="d" id="y-ccl">&nbsp;</div></div>
     <div class="card"><div class="k"><i style="background:var(--canje)"></i>Canje</div><div class="v" id="c-canje">—</div><div class="d" id="d-canje">&nbsp;</div><div class="d" id="y-canje">&nbsp;</div></div>
-    <div class="card"><div class="k"><i style="background:var(--may)"></i>Dólar oficial (A3)</div><div class="v" id="c-may">—</div><div class="d" id="d-may">&nbsp;</div><div class="d" id="y-may">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--may)"></i>Dólar oficial (A3)</div><div class="mkt" id="e-may"></div><div class="v" id="c-may">—</div><div class="d" id="d-may">&nbsp;</div><div class="d" id="y-may">&nbsp;</div></div>
   </section>
 
   <section class="panel" id="p-hoy">
@@ -344,8 +347,22 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     oficial(s, sh, usarHoy);
   }
 
+  // Mercado de cambios (mayorista): abierto de lunes a viernes de 10 a 15 hs
+  function estadoMay() {
+    const el = document.getElementById('e-may'), h = state.hoy;
+    const dia = new Date().toLocaleDateString('en-US', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short' });
+    const hora = horaBA();
+    // fin de semana, o día hábil sin datos de hoy pasadas las 10:30 (feriado): cerrado
+    const habil = !['Sat', 'Sun'].includes(dia) && !(h && h.fecha !== hoyBA() && hora >= '10:30');
+    const abierto = habil && hora >= '10:00' && hora < '15:00';
+    el.textContent = abierto ? 'Mercado abierto' : 'Mercado cerrado';
+    el.className = 'mkt ' + (abierto ? 'abierto' : 'cerrado');
+  }
+  setInterval(estadoMay, 60000);
+
   // Tarjeta del oficial: último mayorista de A3 y brecha del MEP y del cable contra ese oficial
   function oficial(s, sh, usarHoy) {
+    estadoMay();
     const vEl = document.getElementById('c-may'), dEl = document.getElementById('d-may'), yEl = document.getElementById('y-may');
     const h = state.hoy, mays = h && Array.isArray(h.puntos) ? h.puntos.filter((pt) => pt.may) : [];
     if (!mays.length) { vEl.textContent = '—'; dEl.textContent = 'Se carga durante la rueda'; yEl.textContent = ' '; return; }
