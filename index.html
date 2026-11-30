@@ -83,7 +83,7 @@ footer a { color: inherit; }
 .panel:has(> .firma) { position: relative; padding-bottom: 30px; }
 .firma { position: absolute; right: 16px; bottom: 9px; font-size: 11px; color: var(--ink-2); letter-spacing: .02em; pointer-events: none; }
 .disc { margin: 4px auto 0; text-align: center; font-size: 12px; color: var(--ink-2); font-style: italic; max-width: 110ch; }
-footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); font-style: italic; }
+footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--grid); font-style: italic; }
 .err { color: var(--up); }
 .live { font-size: 12px; font-weight: 600; margin-left: 8px; color: var(--ink-2); white-space: nowrap; }
 .live.on { color: var(--down); }
@@ -161,10 +161,10 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
   </section>
 
   <footer>
+    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
     <div>Fuente: precios de cierre de AL30, AL30D, AL30C, GD30, GD30D y GD30C a 24 hs de <a href="https://open.bymadata.com.ar/" rel="noopener">Open BYMA Data</a>.</div>
     <div>Datos actualizados: <span id="actualizado">—</span>. Se actualiza solo de lunes a viernes después del cierre.</div>
     <div id="errores" class="err" hidden></div>
-    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión. Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
   </footer>
 </div>
 
