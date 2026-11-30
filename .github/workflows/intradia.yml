@@ -2,7 +2,7 @@ name: Intradiario (cada 2 min)
 
 on:
   schedule:
-    - cron: "40 13 * * 1-5"   # 10:40 en Buenos Aires
+    - cron: "15 13 * * 1-5"   # 10:15 en Buenos Aires
     - cron: "0 16 * * 1-5"    # 13:00, respaldo
     - cron: "0 18 * * 1-5"    # 15:00, respaldo / continuación
   workflow_dispatch: {}
