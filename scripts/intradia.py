@@ -12,7 +12,8 @@ disparar un deploy de GitHub Pages cada 2 minutos. La rama se reescribe con un
   intradia/hoy.json          copia de la última rueda, es lo que lee la página
 
 Cada punto: {"t": "HH:MM" (hora de la toma), "hora": hora de la última operación
-que informa BYMA, "al30", "al30d", "al30c", "gd30", "gd30d", "gd30c"}.
+que informa BYMA, "al30", "al30d", "al30c", "gd30", "gd30d", "gd30c",
+"may": dólar mayorista spot de A3 Mercados en el momento de la toma}.
 """
 
 import datetime as dt
@@ -31,6 +32,7 @@ TZ = ZoneInfo("America/Argentina/Buenos_Aires")
 BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free"
 UA = {"User-Agent": "Mozilla/5.0 (dolar-mep-ccl)", "Accept": "application/json"}
 ESPECIES = [f"{b}{s}" for b in ("al30", "gd30") for s in ("", "d", "c")]
+A3 = "https://api.marketdata.mae.com.ar/api/mercado/datos/FOR"   # panel de Forex de A3 Mercados (MAE)
 
 INTERVALO = int(os.environ.get("INTERVALO", "120"))      # segundos entre tomas
 APERTURA = dt.time(10, 30)
@@ -137,6 +139,24 @@ def panel():
     return precios, (max(horas) if horas else None)
 
 
+def mayorista():
+    """Último precio del dólar mayorista spot en A3 (USMEP, contado 000, segmento mayorista)."""
+    for i in range(3):
+        try:
+            r = requests.get(A3, headers=UA, timeout=20)
+            if r.status_code == 200:
+                for reg in r.json() or []:
+                    if (str(reg.get("ticker", "")).strip().upper() == "USMEP" and str(reg.get("plazo", "")) == "000"
+                            and str(reg.get("codigoSegmento", "")).upper() == "M"):
+                        p = reg.get("ultimo") or reg.get("precioCierre")
+                        return float(p) if p else None
+                return None
+        except (requests.RequestException, ValueError):
+            pass
+        time.sleep(3 * (i + 1))
+    return None
+
+
 def podar():
     archivos = sorted((DIR / "intradia").glob("20??-??-??.json"))
     for viejo in archivos[:-DIAS_GUARDADOS]:
@@ -176,8 +196,12 @@ def main():
             dia["error"] = f"{t:%H:%M} {e}"
             print("BYMA:", e, flush=True)
 
-        if precios:
-            punto = {"t": f"{t:%H:%M}", "hora": hora, **{e: precios.get(e) for e in ESPECIES}}
+        may = mayorista()
+        if may is None:
+            print("A3: sin precio del mayorista", flush=True)
+
+        if precios or may:
+            punto = {"t": f"{t:%H:%M}", "hora": hora, **{e: precios.get(e) for e in ESPECIES}, "may": may}
             pts = [p for p in dia["puntos"] if p["t"] != punto["t"]]
             pts.append(punto)
             dia["puntos"] = sorted(pts, key=lambda p: p["t"])
@@ -203,7 +227,7 @@ def main():
             (DIR / "intradia" / "hoy.json").write_text(texto, encoding="utf-8")
             podar()
             ok = publicar(f"Intradiario {hoy} {t:%H:%M}")
-            print(f"{t:%H:%M} {precios} hora BYMA {hora} {'subido' if ok else 'NO subido'}", flush=True)
+            print(f"{t:%H:%M} {precios} hora BYMA {hora} · mayorista A3 {may} · {'subido' if ok else 'NO subido'}", flush=True)
 
         if forzar and "--una" in sys.argv:
             break
