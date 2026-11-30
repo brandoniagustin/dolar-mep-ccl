@@ -87,40 +87,53 @@ def publicar(mensaje):
 
 
 def panel():
-    """Foto del panel de títulos públicos a 24 hs. Devuelve ({especie: precio}, hora última operación)."""
-    body = {"excludeZeroPxAndQty": True, "T1": True, "T0": False, "Content-Type": "application/json"}
-    ultimo = None
-    for i in range(3):
-        try:
-            r = requests.post(f"{BYMA}/public-bonds", json=body, headers=UA, timeout=30, verify=False)
-            if r.status_code == 200:
-                js = r.json()
-                break
-            ultimo = f"HTTP {r.status_code}"
-        except (requests.RequestException, ValueError) as e:
-            ultimo = str(e)
-        time.sleep(4 * (i + 1))
-    else:
-        raise RuntimeError(ultimo)
+    """Foto del panel de títulos públicos a 24 hs. Devuelve ({especie: precio}, hora última operación).
 
-    regs = js.get("data", js) if isinstance(js, dict) else js
-    precios, horas = {}, []
-    for reg in regs or []:
-        low = {k.lower(): v for k, v in reg.items()}
-        sim = str(low.get("symbol", "")).lower()
-        plazo = str(low.get("settlementtype", low.get("settlement", "")))
-        if sim not in ESPECIES or plazo not in ("2", "24HS", "24hs"):
-            continue
-        p = low.get("trade") or low.get("closingprice")  # último operado
-        try:
-            p = float(p) if p else None
-        except (TypeError, ValueError):
-            p = None
-        if p and p > 0:
-            precios[sim] = p
-        h = low.get("tradehour") or low.get("tradetime") or low.get("time")
-        if h:
-            horas.append(str(h)[:8])
+    BYMA devuelve el panel en varias páginas (unos 190 bonos cada una): se recorren hasta encontrar
+    las seis especies o terminar las páginas.
+    """
+    precios, horas, pagina, paginas = {}, [], 1, 1
+    while pagina <= paginas and len(precios) < len(ESPECIES):
+        body = {"excludeZeroPxAndQty": True, "T1": True, "T0": False, "Content-Type": "application/json",
+                "page_number": pagina}
+        ultimo = None
+        for i in range(3):
+            try:
+                r = requests.post(f"{BYMA}/public-bonds", json=body, headers=UA, timeout=30, verify=False)
+                if r.status_code == 200:
+                    js = r.json()
+                    break
+                ultimo = f"HTTP {r.status_code}"
+            except (requests.RequestException, ValueError) as e:
+                ultimo = str(e)
+            time.sleep(4 * (i + 1))
+        else:
+            if precios:      # ya hay algo de páginas anteriores: se usa lo que hay
+                break
+            raise RuntimeError(f"página {pagina}: {ultimo}")
+
+        if isinstance(js, dict):
+            paginas = int((js.get("content") or {}).get("page_count") or 1)
+            regs = js.get("data") or []
+        else:
+            regs = js
+        for reg in regs:
+            low = {k.lower(): v for k, v in reg.items()}
+            sim = str(low.get("symbol", "")).lower()
+            plazo = str(low.get("settlementtype", low.get("settlement", "")))
+            if sim not in ESPECIES or plazo not in ("2", "24HS", "24hs"):
+                continue
+            p = low.get("trade") or low.get("closingprice")  # último operado
+            try:
+                p = float(p) if p else None
+            except (TypeError, ValueError):
+                p = None
+            if p and p > 0:
+                precios[sim] = p
+            h = low.get("tradehour") or low.get("tradetime") or low.get("time")
+            if h:
+                horas.append(str(h)[:8])
+        pagina += 1
     return precios, (max(horas) if horas else None)
 
 
