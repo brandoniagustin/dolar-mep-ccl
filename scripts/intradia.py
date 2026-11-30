@@ -33,7 +33,7 @@ UA = {"User-Agent": "Mozilla/5.0 (dolar-mep-ccl)", "Accept": "application/json"}
 ESPECIES = [f"{b}{s}" for b in ("al30", "gd30") for s in ("", "d", "c")]
 
 INTERVALO = int(os.environ.get("INTERVALO", "120"))      # segundos entre tomas
-APERTURA = dt.time(11, 0)
+APERTURA = dt.time(10, 30)
 FIN = dt.time(17, 25)          # la rueda cierra a las 17; con 20' de demora, el cierre llega 17:20
 DURACION_MAX = 345 * 60        # GitHub corta los jobs a las 6 h; cortamos antes y sigue otra corrida
 DIAS_GUARDADOS = 30
