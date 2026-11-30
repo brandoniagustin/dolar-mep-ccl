@@ -90,7 +90,12 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
 .live.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; animation: lat 1.6s ease-in-out infinite; }
 @keyframes lat { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .live.on::before { animation: none; } }
-.subchart { margin-top: 10px; }
+.toggles { align-items: center; gap: 6px; margin-bottom: 8px; }
+.toggles .lbl { font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
+.toggles button { font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
+.toggles button i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.toggles button[aria-pressed="false"] { color: var(--ink-2); opacity: .55; text-decoration: line-through; }
+.toggles button[aria-pressed="false"] i { background: var(--axis) !important; }
 </style>
 </head>
 <body>
@@ -126,25 +131,17 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
 
   <section class="panel" id="p-hoy">
     <h2>Hoy, cada 2 minutos<span class="live" id="hoy-estado"></span></h2>
-    <p class="sub" id="hoy-sub">Último operado a 24 hs, con unos 20 minutos de demora (Open BYMA Data). Se actualiza solo mientras tenés la página abierta.</p>
-    <div class="legend"><span><i style="background:var(--mep)"></i>MEP</span><span><i style="background:var(--ccl)"></i>Cable (CCL)</span><span><i style="background:var(--canje)"></i>Canje</span></div>
+    <p class="sub" id="hoy-sub">Último operado a 24 hs, con unos 20 minutos de demora (Open BYMA Data). Se actualiza solo mientras tenés la página abierta. Canje en el eje derecho.</p>
+    <div class="legend toggles" id="ver-hoy" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button></div>
     <div class="chart" id="ch-hoy"></div>
-    <div class="chart subchart" id="ch-hoy-canje"></div>
     <div class="firma">Agustín Brandoni · @brandoniagustin</div>
   </section>
 
   <section class="panel" id="p-precios">
-    <h2>MEP y cable</h2>
-    <p class="sub">Pesos por dólar, cierre de cada rueda.</p>
-    <div class="legend"><span><i style="background:var(--mep)"></i>MEP</span><span><i style="background:var(--ccl)"></i>Cable (CCL)</span></div>
+    <h2>MEP, cable y canje</h2>
+    <p class="sub">Cierre de cada rueda. MEP y cable en pesos por dólar (eje izquierdo); canje en % (eje derecho). Tocá cada serie para mostrarla u ocultarla.</p>
+    <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button></div>
     <div class="chart" id="ch-precios"></div>
-    <div class="firma">Agustín Brandoni · @brandoniagustin</div>
-  </section>
-
-  <section class="panel" id="p-canje">
-    <h2>Canje</h2>
-    <p class="sub">Cuánto más caro está el cable que el MEP, en %.</p>
-    <div class="chart" id="ch-canje"></div>
     <div class="firma">Agustín Brandoni · @brandoniagustin</div>
   </section>
 
@@ -172,7 +169,7 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
 
 <script>
 (() => {
-  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '' };
+  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '', ver: { hoy: { mep: true, ccl: true, canje: true }, hist: { mep: true, ccl: true, canje: true } } };
   const fmtP = (v) => v == null ? '—' : '$' + v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtP0 = (v) => '$' + Math.round(v).toLocaleString('es-AR');
   const fmtPct = (v, d = 2) => v == null ? '—' : (v * 100).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
@@ -244,22 +241,30 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
     }
   }
 
+  const TIP = [
+    { k: 'mep', label: 'MEP', color: 'var(--mep)', fmt: fmtP },
+    { k: 'ccl', label: 'Cable', color: 'var(--ccl)', fmt: fmtP },
+    { k: 'canje', label: 'Canje', color: 'var(--canje)', fmt: fmtPct }
+  ];
+  // Dibuja MEP y cable en el eje izquierdo y el canje en el derecho, según lo que esté seleccionado.
+  // Si solo queda el canje, va solo con su escala a la izquierda.
+  function grafico(el, data, ver, base) {
+    const pct = { fmtAxis: (d) => fmtPct(d, 1), fmtLab: (d) => fmtPct(d, 1) };
+    const prim = [['mep', 'var(--mep)'], ['ccl', 'var(--ccl)']].filter(([k]) => ver[k]).map(([k, color]) => ({ k, color }));
+    const tip = TIP.filter((r) => ver[r.k]);
+    if (prim.length) lineChart(el, data, prim, { ...base, tip, fmtAxis: fmtP0, fmtLab: fmtP0,
+      y2: ver.canje ? { k: 'canje', color: 'var(--canje)', ...pct } : null });
+    else lineChart(el, data, [{ k: 'canje', color: 'var(--canje)' }], { ...base, tip, ...pct });
+  }
+
   function renderHoy(sh) {
     estadoHoy(sh);
     const dom = [new Date(Date.UTC(2000, 0, 1, 11, 0)), new Date(Date.UTC(2000, 0, 1, 17, 0))];
     const hhmm = (d) => d.toISOString().slice(11, 16);
     const vacio = state.hoyMsg || 'Todavía no hay precios del día. Se cargan solos a partir de las 11 hs.';
-    const tipRows = [
-      { k: 'mep', label: 'MEP', color: 'var(--mep)', fmt: fmtP },
-      { k: 'ccl', label: 'Cable', color: 'var(--ccl)', fmt: fmtP },
-      { k: 'canje', label: 'Canje', color: 'var(--canje)', fmt: fmtPct }
-    ];
-    const comun = { xDomain: dom, tickFmt: hhmm, titulo: (d) => d.hhmm + ' hs' + (d.hora ? ' (operado ' + d.hora.slice(0, 5) + ')' : ''), tip: tipRows, vacio };
-    lineChart(document.getElementById('ch-hoy'), sh, [{ k: 'mep', color: 'var(--mep)' }, { k: 'ccl', color: 'var(--ccl)' }],
-      { ...comun, height: 280, fmtAxis: fmtP0, fmtLab: fmtP0, aria: 'Dólar MEP y cable de hoy, cada 2 minutos' });
-    if (sh.length) lineChart(document.getElementById('ch-hoy-canje'), sh, [{ k: 'canje', color: 'var(--canje)' }],
-      { ...comun, height: 150, fmtAxis: (d) => fmtPct(d, 1), fmtLab: (d) => fmtPct(d, 1), aria: 'Canje de hoy, cada 2 minutos' });
-    else document.getElementById('ch-hoy-canje').replaceChildren();
+    grafico(document.getElementById('ch-hoy'), sh, state.ver.hoy, { xDomain: dom, tickFmt: hhmm, vacio, height: 320,
+      titulo: (d) => d.hhmm + ' hs' + (d.hora ? ' (operado ' + d.hora.slice(0, 5) + ')' : ''),
+      aria: 'Dólar MEP, cable y canje de hoy, cada 2 minutos' });
   }
 
   function cards(s, sh) {
@@ -322,13 +327,22 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
     el.replaceChildren();
     if (!data.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = opts.vacio || 'Todavía no hay datos. Se cargan con la primera actualización automática.'; el.append(e); return null; }
     const W = el.clientWidth, H = opts.height, narrow = W < 520;
-    const m = { t: 12, r: narrow ? 58 : 74, b: 26, l: narrow ? 46 : 58 };
+    const y2o = opts.y2;  // serie opcional sobre un eje secundario a la derecha
+    const m = { t: 12, r: (narrow ? 58 : 74) + (y2o ? (narrow ? 36 : 46) : 0), b: 26, l: narrow ? 46 : 58 };
     const x = d3.scaleUtc().domain(opts.xDomain || d3.extent(data, (d) => d.t)).range([m.l, W - m.r]);
     const vals = data.flatMap((d) => series.map((s) => d[s.k])).filter((v) => v != null);
     let [lo, hi] = d3.extent(vals);
     if (opts.zero) lo = Math.min(0, lo);
     const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.05 || 1;
     const y = d3.scaleLinear().domain([opts.zero ? lo : lo - pad, hi + pad]).nice().range([H - m.b, m.t]);
+    let y2 = null;
+    if (y2o) {
+      const v2 = data.map((d) => d[y2o.k]).filter((v) => v != null);
+      if (v2.length) {
+        const [a2, b2] = d3.extent(v2), p2 = (b2 - a2) * 0.08 || Math.abs(b2) * 0.05 || 0.001;
+        y2 = d3.scaleLinear().domain([a2 - p2, b2 + p2]).nice().range([H - m.b, m.t]);
+      }
+    }
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
       .attr('role', 'img').attr('aria-label', opts.aria);
     const span = (x.domain()[1] - x.domain()[0]) / 864e5;
@@ -340,6 +354,9 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
     svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
       .call(d3.axisLeft(y).ticks(5).tickFormat(opts.fmtAxis).tickSize(0)).call((g) => g.select('.domain').remove())
       .selectAll('text').attr('dx', -4);
+    if (y2) svg.append('g').attr('class', 'axis').attr('transform', `translate(${W},0)`)
+      .call(d3.axisLeft(y2).ticks(5).tickFormat(y2o.fmtAxis).tickSize(0)).call((g) => g.select('.domain').remove())
+      .selectAll('text').style('fill', y2o.color);
     if (opts.zero && y.domain()[0] < 0) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--axis)');
 
     series.forEach((s) => {
@@ -347,22 +364,30 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
       svg.append('path').datum(data).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2)
         .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line);
     });
+    if (y2) {
+      const line2 = d3.line().defined((d) => d[y2o.k] != null).x((d) => x(d.t)).y((d) => y2(d[y2o.k]));
+      svg.append('path').datum(data).attr('fill', 'none').attr('stroke', y2o.color).attr('stroke-width', 1.6)
+        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('opacity', 0.9).attr('d', line2);
+    }
     // etiqueta directa del último valor de cada serie, separadas para que no se pisen
-    const labs = series.map((s) => {
-      const last = [...data].reverse().find((d) => d[s.k] != null);
-      return last ? { s, d: last, y: y(last[s.k]) } : null;
+    const todas = series.map((s) => ({ s, sc: y, fmt: opts.fmtLab }));
+    if (y2) todas.push({ s: y2o, sc: y2, fmt: y2o.fmtLab });
+    const labs = todas.map((o) => {
+      const last = [...data].reverse().find((d) => d[o.s.k] != null);
+      return last ? { ...o, d: last, y: o.sc(last[o.s.k]) } : null;
     }).filter(Boolean).sort((a, b) => a.y - b.y);
     for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 15) labs[i].y = labs[i - 1].y + 15;
     labs.forEach((l) => {
-      svg.append('circle').attr('cx', x(l.d.t)).attr('cy', y(l.d[l.s.k])).attr('r', 4).attr('fill', l.s.color)
+      svg.append('circle').attr('cx', x(l.d.t)).attr('cy', l.sc(l.d[l.s.k])).attr('r', 4).attr('fill', l.s.color)
         .attr('stroke', 'var(--surface)').attr('stroke-width', 2);
-      svg.append('text').attr('class', 'lab').attr('x', x(l.d.t) + 8).attr('y', l.y).attr('dy', '0.35em').text(opts.fmtLab(l.d[l.s.k]));
+      svg.append('text').attr('class', 'lab').attr('x', x(l.d.t) + 8).attr('y', l.y).attr('dy', '0.35em').text(l.fmt(l.d[l.s.k]));
     });
 
     // capa de hover
     const g = svg.append('g').style('pointer-events', 'none').style('display', 'none');
     const vline = g.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--axis)');
     const dots = series.map((s) => g.append('circle').attr('r', 4).attr('fill', s.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2));
+    const dot2 = y2 ? g.append('circle').attr('r', 4).attr('fill', y2o.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2) : null;
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
     const bis = d3.bisector((d) => d.t).center;
     function show(t, own) {
@@ -370,6 +395,7 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
       const d = data[bis(data, t)], px = x(d.t);
       g.style('display', null); vline.attr('x1', px).attr('x2', px);
       series.forEach((s, i) => { if (d[s.k] == null) dots[i].attr('display', 'none'); else dots[i].attr('display', null).attr('cx', px).attr('cy', y(d[s.k])); });
+      if (dot2) { if (d[y2o.k] == null) dot2.attr('display', 'none'); else dot2.attr('display', null).attr('cx', px).attr('cy', y2(d[y2o.k])); }
       tip.replaceChildren();
       const b = document.createElement('b'); b.textContent = opts.titulo ? opts.titulo(d) : fFecha(d.fecha); tip.append(b);
       opts.tip.forEach((r) => {
@@ -405,15 +431,7 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
     cards(s, sh);
     hovers.length = 0;
     renderHoy(sh);
-    const tipRows = [
-      { k: 'mep', label: 'MEP', color: 'var(--mep)', fmt: fmtP },
-      { k: 'ccl', label: 'Cable', color: 'var(--ccl)', fmt: fmtP },
-      { k: 'canje', label: 'Canje', color: 'var(--canje)', fmt: fmtPct }
-    ];
-    lineChart(document.getElementById('ch-precios'), v, [{ k: 'mep', color: 'var(--mep)' }, { k: 'ccl', color: 'var(--ccl)' }],
-      { height: 320, fmtAxis: fmtP0, fmtLab: fmtP0, tip: tipRows, aria: 'Dólar MEP y cable por rueda' });
-    lineChart(document.getElementById('ch-canje'), v, [{ k: 'canje', color: 'var(--canje)' }],
-      { height: 200, fmtAxis: (d) => fmtPct(d, 1), fmtLab: (d) => fmtPct(d, 1), tip: tipRows, aria: 'Canje entre cable y MEP por rueda' });
+    grafico(document.getElementById('ch-precios'), v, state.ver.hist, { height: 380, aria: 'Dólar MEP, cable y canje por rueda' });
     tabla(s);
   }
 
@@ -425,6 +443,17 @@ footer .disc-fin { margin-top: 10px; padding-top: 10px; border-top: 1px solid va
     }));
   }
   seg('bono', 'bono'); seg('rango', 'rango');
+
+  // Botones para mostrar u ocultar cada serie (siempre queda al menos una)
+  [['ver-hoy', 'hoy'], ['ver-hist', 'hist']].forEach(([id, cual]) => {
+    document.querySelectorAll('#' + id + ' button').forEach((b) => b.addEventListener('click', () => {
+      const ver = state.ver[cual], k = b.dataset.k;
+      if (ver[k] && Object.values(ver).filter(Boolean).length === 1) return;
+      ver[k] = !ver[k];
+      b.setAttribute('aria-pressed', String(ver[k]));
+      render();
+    }));
+  });
 
   let w = window.innerWidth, t;
   window.addEventListener('resize', () => { if (window.innerWidth === w) return; w = window.innerWidth; clearTimeout(t); t = setTimeout(render, 150); });
