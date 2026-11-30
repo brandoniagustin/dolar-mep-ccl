@@ -119,8 +119,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
   </div>
 
   <section class="cards" id="cards">
-    <div class="card"><div class="k"><i style="background:var(--mep)"></i>Dólar MEP</div><div class="v" id="c-mep">—</div><div class="d" id="d-mep">&nbsp;</div><div class="d" id="y-mep">&nbsp;</div></div>
-    <div class="card"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div><div class="d" id="y-ccl">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--mep)"></i>Dólar MEP</div><div class="v" id="c-mep">—</div><div class="d" id="d-mep">&nbsp;</div><div class="d" id="y-mep">&nbsp;</div><div class="d" id="b-mep">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div><div class="d" id="y-ccl">&nbsp;</div><div class="d" id="b-ccl">&nbsp;</div></div>
     <div class="card"><div class="k"><i style="background:var(--canje)"></i>Canje</div><div class="v" id="c-canje">—</div><div class="d" id="d-canje">&nbsp;</div><div class="d" id="y-canje">&nbsp;</div></div>
     <div class="card"><div class="k"><i style="background:var(--may)"></i>Dólar oficial (A3)</div><div class="mkt" id="e-may"></div><div class="v" id="c-may">—</div><div class="d" id="d-may">&nbsp;</div><div class="d" id="y-may">&nbsp;</div></div>
   </section>
@@ -189,7 +189,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     return state.filas.map((f) => {
       const p = f[b], d = f[b + 'd'], c = f[b + 'c'];
       const mep = p && d ? p / d : null, ccl = p && c ? p / c : null;
-      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null };
+      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null, may: f.may ?? null };
     }).filter((r) => r.mep != null || r.ccl != null);
   }
 
@@ -344,7 +344,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       if (j >= 0) { const [t, sg] = variacion(k, s[i][k], s[j][k]); pintar(dEl, pre, t, sg, ' vs rueda anterior'); }
       else pintar(dEl, pre);
     });
-    oficial(s, sh, usarHoy);
+    oficial(s, sh, usarHoy, pintar, variacion, ytd);
+    brechas(s, sh, usarHoy);
   }
 
   // Mercado de cambios (mayorista): abierto de lunes a viernes de 10 a 15 hs
@@ -361,26 +362,52 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
   setInterval(estadoMay, 60000);
 
   // Tarjeta del oficial: último mayorista de A3 y brecha del MEP y del cable contra ese oficial
-  function oficial(s, sh, usarHoy) {
+  // Tarjeta del oficial: último mayorista de A3, variación contra el cierre anterior y acumulado del año
+  function oficial(s, sh, usarHoy, pintar, variacion, ytd) {
     estadoMay();
     const vEl = document.getElementById('c-may'), dEl = document.getElementById('d-may'), yEl = document.getElementById('y-may');
     const h = state.hoy, mays = h && Array.isArray(h.puntos) ? h.puntos.filter((pt) => pt.may) : [];
-    if (!mays.length) { vEl.textContent = '—'; dEl.textContent = 'Se carga durante la rueda'; yEl.textContent = ' '; return; }
-    const ult = mays[mays.length - 1];
-    vEl.textContent = fmtP(ult.may);
-    dEl.textContent = h.fecha === hoyBA() ? 'Hoy ' + ult.t + ' · A3 Mercados, sin demora' : 'Último del ' + fFecha(h.fecha) + ' · A3 Mercados';
-    let bm = null, bc = null;
-    if (usarHoy) {
-      const r = [...sh].reverse().find((x) => x.bMep != null || x.bCcl != null);
-      if (r) { bm = r.bMep; bc = r.bCcl; }
-    } else if (s.length && s[s.length - 1].fecha === h.fecha) {
-      const r = s[s.length - 1];
-      bm = r.mep ? r.mep / ult.may - 1 : null; bc = r.ccl ? r.ccl / ult.may - 1 : null;
+    let i = -1; for (let x = s.length - 1; x >= 0; x--) if (s[x].may != null) { i = x; break; }
+    if (mays.length && (i < 0 || h.fecha > s[i].fecha)) {
+      const ult = mays[mays.length - 1];
+      vEl.textContent = fmtP(ult.may);
+      const pre = (h.fecha === hoyBA() ? 'Hoy ' : fFecha(h.fecha) + ' ') + ult.t + ' (sin demora)';
+      if (i >= 0) { const [t, sg] = variacion('may', ult.may, s[i].may); pintar(dEl, pre, t, sg, ' vs cierre ' + fFecha(s[i].fecha)); }
+      else pintar(dEl, pre);
+      ytd('may', ult.may, h.fecha);
+    } else if (i >= 0) {
+      let j = -1; for (let x = i - 1; x >= 0; x--) if (s[x].may != null) { j = x; break; }
+      vEl.textContent = fmtP(s[i].may);
+      const pre = 'Al ' + fFecha(s[i].fecha);
+      if (j >= 0) { const [t, sg] = variacion('may', s[i].may, s[j].may); pintar(dEl, pre, t, sg, ' vs rueda anterior'); }
+      else pintar(dEl, pre);
+      ytd('may', s[i].may, s[i].fecha);
+    } else {
+      vEl.textContent = '—'; dEl.textContent = 'Se carga durante la rueda'; yEl.textContent = ' ';
     }
-    yEl.className = 'd';
-    if (bm == null && bc == null) { yEl.textContent = ' '; return; }
-    const neg = (txt) => { const b = document.createElement('span'); b.className = 'var'; b.textContent = txt; return b; };
-    yEl.replaceChildren('Brecha MEP ', neg(fmtPct(bm)), ' · Cable ', neg(fmtPct(bc)));
+  }
+
+  // Brecha del MEP y del cable contra el oficial, en la tarjeta de cada uno
+  function brechas(s, sh, usarHoy) {
+    const h = state.hoy, mays = h && Array.isArray(h.puntos) ? h.puntos.filter((pt) => pt.may) : [];
+    [['mep', 'bMep'], ['ccl', 'bCcl']].forEach(([k, bk]) => {
+      const el = document.getElementById('b-' + k);
+      let v = null;
+      if (usarHoy) {
+        const r = [...sh].reverse().find((x) => x[k] != null);
+        if (r) v = r[bk];
+      } else {
+        let i = -1; for (let x = s.length - 1; x >= 0; x--) if (s[x][k] != null) { i = x; break; }
+        if (i >= 0) {
+          const may = s[i].may ?? (mays.length && h.fecha === s[i].fecha ? mays[mays.length - 1].may : null);
+          if (may) v = s[i][k] / may - 1;
+        }
+      }
+      el.className = 'd';
+      if (v == null) { el.textContent = ' '; return; }
+      const b = document.createElement('span'); b.className = 'var'; b.textContent = fmtPct(v);
+      el.replaceChildren('Brecha con el oficial · ', b);
+    });
   }
 
   // Cursor compartido entre los dos gráficos
