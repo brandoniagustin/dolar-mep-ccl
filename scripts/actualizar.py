@@ -5,6 +5,7 @@ desde el 1/1/2025, así que si un día falla, se completa solo al día siguiente
 
 Guarda data/series.json: una fila por rueda
   {fecha, al30, al30d, al30c, gd30, gd30d, gd30c}   (precios de cierre a 24 hs, cada 100 VN)
+  + may: cierre del dólar mayorista spot de A3 Mercados (USMEP contado), para la brecha con el oficial
 La página calcula MEP = pesos / D, cable = pesos / C y canje = cable / MEP - 1.
 """
 
@@ -26,6 +27,8 @@ BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free"
 UA = {"User-Agent": "Mozilla/5.0 (dolar-mep-ccl)", "Accept": "application/json"}
 BONOS = ["al30", "gd30"]
 ESPECIES = [f"{b}{s}" for b in BONOS for s in ("", "d", "c")]
+A3_HIST = "https://api.marketdata.mae.com.ar/api/mercado/titulo/historicoforex"
+A3_HDR = {**UA, "Origin": "https://marketdata.mae.com.ar", "Referer": "https://marketdata.mae.com.ar/forex/historico"}
 
 urllib3.disable_warnings()  # el certificado de BYMA suele venir con la cadena incompleta
 mensajes = []
@@ -82,6 +85,25 @@ def panel_hoy():
     return out
 
 
+def a3_mayorista(hoy):
+    """Cierre diario del dólar mayorista spot en A3 (USMEP, contado 000, segmento mayorista): {fecha: precio}."""
+    out, d = {}, DESDE
+    while d <= hoy:
+        h = min(hoy, d + dt.timedelta(days=119))   # la API acepta tramos de hasta ~180 días
+        q = json.dumps({"fechaDesde": d.isoformat(), "fechaHasta": h.isoformat(), "codigoSegmento": "NoValue"})
+        r = requests.get(A3_HIST, params={"oTitulo": q}, headers=A3_HDR, timeout=40)
+        r.raise_for_status()
+        for dia in r.json() or []:
+            fecha = str(dia.get("fecha", ""))[:10]
+            for x in dia.get("details") or []:
+                if x.get("ticker") == "USMEP" and x.get("segmento") == "Mayorista" and str(x.get("plazo")) == "000":
+                    p = x.get("precioCierre") or x.get("ultimo")
+                    if fecha and p:
+                        out[fecha] = float(p)
+        d = h + dt.timedelta(days=1)
+    return out
+
+
 def limpiar(filas):
     """Descarta precios D o C que dan un MEP o cable fuera de línea (más de 8% contra la mediana de ±5 ruedas)."""
     for b in BONOS:
@@ -131,9 +153,20 @@ def main():
         except Exception as e:
             log(f"Panel del día: {e}")
 
+    try:
+        may = a3_mayorista(hoy)
+        for fecha, precio in may.items():
+            if fecha in por_fecha:      # solo ruedas que también tienen bonos
+                por_fecha[fecha]["may"] = precio
+        estado["mayorista"] = "ok"
+        print(f"Mayorista A3: {len(may)} ruedas, última {max(may) if may else '-'}")
+    except Exception as e:
+        estado["mayorista"] = "error"
+        log(f"Mayorista A3: {e}")
+
     filas = [por_fecha[f] for f in sorted(por_fecha) if f >= DESDE.isoformat()]
     for f in filas:
-        for esp in ESPECIES:
+        for esp in ESPECIES + ["may"]:
             f.setdefault(esp, None)
     filas = limpiar(filas)
 
