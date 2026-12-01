@@ -353,8 +353,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     const el = document.getElementById('e-may'), h = state.hoy;
     const dia = new Date().toLocaleDateString('en-US', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short' });
     const hora = horaBA();
-    // fin de semana, o día hábil sin datos de hoy pasadas las 10:30 (feriado): cerrado
-    const habil = !['Sat', 'Sun'].includes(dia) && !(h && h.fecha !== hoyBA() && hora >= '10:30');
+    // fin de semana, o día hábil que a las 11:30 todavía no tiene ningún dato del día (feriado): cerrado
+    const habil = !['Sat', 'Sun'].includes(dia) && !(h && h.fecha !== hoyBA() && hora >= '11:30');
     const abierto = habil && hora >= '10:00' && hora < '15:00';
     el.textContent = abierto ? 'Mercado abierto' : 'Mercado cerrado';
     el.className = 'mkt ' + (abierto ? 'abierto' : 'cerrado');
