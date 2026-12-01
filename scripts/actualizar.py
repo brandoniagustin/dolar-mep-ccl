@@ -69,19 +69,26 @@ def historia(especie, hoy):
 
 
 def panel_hoy():
-    """Plan B: foto del panel de títulos públicos a 24 hs (solo da el día)."""
-    body = {"excludeZeroPxAndQty": True, "T1": True, "T0": False, "Content-Type": "application/json"}
-    js = pedir("POST", f"{BYMA}/public-bonds", json=body).json()
-    regs = js.get("data", js) if isinstance(js, dict) else js
-    out = {}
-    for reg in regs or []:
-        low = {k.lower(): v for k, v in reg.items()}
-        sim = str(low.get("symbol", "")).lower()
-        plazo = str(low.get("settlementtype", low.get("settlement", "")))
-        if sim in ESPECIES and plazo in ("2", "24HS", "24hs"):
-            p = low.get("closingprice") or low.get("trade")
-            if p:
-                out[sim] = float(p)
+    """Foto del panel de títulos públicos a 24 hs (solo da el día). BYMA lo devuelve en varias páginas."""
+    out, pagina, paginas = {}, 1, 1
+    while pagina <= paginas and len(out) < len(ESPECIES):
+        body = {"excludeZeroPxAndQty": True, "T1": True, "T0": False, "Content-Type": "application/json",
+                "page_number": pagina}
+        js = pedir("POST", f"{BYMA}/public-bonds", json=body).json()
+        if isinstance(js, dict):
+            paginas = int((js.get("content") or {}).get("page_count") or 1)
+            regs = js.get("data") or []
+        else:
+            regs = js
+        for reg in regs or []:
+            low = {k.lower(): v for k, v in reg.items()}
+            sim = str(low.get("symbol", "")).lower()
+            plazo = str(low.get("settlementtype", low.get("settlement", "")))
+            if sim in ESPECIES and plazo in ("2", "24HS", "24hs"):
+                p = low.get("closingprice") or low.get("trade")
+                if p and float(p) > 0:
+                    out[sim] = float(p)
+        pagina += 1
     return out
 
 
@@ -141,15 +148,28 @@ def main():
             estado[esp] = "error"
             log(f"{esp.upper()} (histórico): {e}")
 
-    if any(v == "error" for v in estado.values()):
+    # BYMA carga el cierre del día en su histórico recién a la noche. Si hoy es día hábil y al histórico
+    # le falta la rueda de hoy (o alguna especie falló), se completa con el panel. Al día siguiente el
+    # histórico la reemplaza con el dato oficial.
+    # Solo después del cierre (17 hs): antes, el panel tiene precios de una rueda en curso, no un cierre.
+    cerrado = dt.datetime.now(TZ).time() >= dt.time(17, 0)
+    falta_hoy = cerrado and hoy.weekday() < 5 and any(por_fecha.get(hoy.isoformat(), {}).get(e) is None for e in ESPECIES)
+    if falta_hoy or any(v == "error" for v in estado.values()):
         try:
             hoy_px = panel_hoy()
-            fila = por_fecha.setdefault(hoy.isoformat(), {"fecha": hoy.isoformat()})
-            for esp, p in hoy_px.items():
-                if estado.get(esp) == "error":
-                    fila[esp] = p
-                    estado[esp] = "panel"
-            print(f"Panel del día: {hoy_px}")
+            previas = [f for f in sorted(por_fecha) if f < hoy.isoformat()]
+            anterior = por_fecha[previas[-1]] if previas else {}
+            # Feriado: el panel muestra los precios de la rueda anterior sin cambios; no se agrega nada.
+            if hoy_px and all(anterior.get(e) == p for e, p in hoy_px.items()):
+                print("Panel igual a la rueda anterior: parece feriado, no se agrega el día.")
+            else:
+                fila = por_fecha.setdefault(hoy.isoformat(), {"fecha": hoy.isoformat()})
+                for esp, p in hoy_px.items():
+                    if fila.get(esp) is None:
+                        fila[esp] = p
+                        if estado.get(esp) == "error":
+                            estado[esp] = "panel"
+                print(f"Panel del día: {hoy_px}")
         except Exception as e:
             log(f"Panel del día: {e}")
 
