@@ -35,9 +35,10 @@ ESPECIES = [f"{b}{s}" for b in ("al30", "gd30") for s in ("", "d", "c")]
 A3 = "https://api.marketdata.mae.com.ar/api/mercado/datos/FOR"   # panel de Forex de A3 Mercados (MAE)
 
 INTERVALO = int(os.environ.get("INTERVALO", "120"))      # segundos entre tomas
-APERTURA = dt.time(10, 30)
+APERTURA = dt.time(10, 30)     # rueda de bonos en BYMA
+APERTURA_MAY = dt.time(10, 0)  # mercado de cambios (mayorista A3)
 FIN = dt.time(17, 25)          # la rueda cierra a las 17; con 20' de demora, el cierre llega 17:20
-DURACION_MAX = 345 * 60        # GitHub corta los jobs a las 6 h; cortamos antes y sigue otra corrida
+DURACION_MAX = 345 * 60        # GitHub corta los jobs a las 6 h; cortamos antes y se lanza la continuación
 DIAS_GUARDADOS = 30
 RAMA = "datos"
 DIR = Path(os.environ.get("DATOS_DIR", "datos-worktree"))
@@ -157,6 +158,23 @@ def mayorista():
     return None
 
 
+def relanzar():
+    """Lanza otra corrida de este mismo workflow para seguir la rueda (GitHub corta cada job a las 6 h).
+    No depende de los horarios programados de GitHub, que a veces se atrasan horas."""
+    tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        return False
+    try:
+        r = requests.post(f"https://api.github.com/repos/{repo}/actions/workflows/intradia.yml/dispatches",
+                          headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"},
+                          json={"ref": os.environ.get("GITHUB_REF_NAME", "main")}, timeout=20)
+        print("Continuación lanzada." if r.status_code == 204 else f"No se pudo lanzar la continuación: HTTP {r.status_code} {r.text[:200]}", flush=True)
+        return r.status_code == 204
+    except requests.RequestException as e:
+        print("No se pudo lanzar la continuación:", e, flush=True)
+        return False
+
+
 def podar():
     archivos = sorted((DIR / "intradia").glob("20??-??-??.json"))
     for viejo in archivos[:-DIAS_GUARDADOS]:
@@ -180,21 +198,28 @@ def main():
     dia["intervalo"] = INTERVALO
     dia["demora"] = "~20 min (Open BYMA Data)"
 
-    # Espera la apertura
-    while ahora().time() < APERTURA and not forzar:
-        time.sleep(min(60, (dt.datetime.combine(hoy, APERTURA, TZ) - ahora()).total_seconds() + 1))
+    # Espera la apertura del mercado de cambios (10 hs). Los bonos se consultan desde las 10:30.
+    while ahora().time() < APERTURA_MAY and not forzar:
+        if time.monotonic() - inicio > DURACION_MAX:
+            relanzar()
+            return
+        time.sleep(min(60, (dt.datetime.combine(hoy, APERTURA_MAY, TZ) - ahora()).total_seconds() + 1))
 
     while True:
         t = ahora()
-        if (t.time() >= FIN and not forzar) or time.monotonic() - inicio > DURACION_MAX:
+        if t.time() >= FIN and not forzar:
             break
-        try:
-            precios, hora = panel()
-            dia["error"] = None
-        except Exception as e:
-            precios, hora = {}, None
-            dia["error"] = f"{t:%H:%M} {e}"
-            print("BYMA:", e, flush=True)
+        if time.monotonic() - inicio > DURACION_MAX:
+            relanzar()   # sigue la rueda en una corrida nueva
+            break
+        precios, hora = {}, None
+        if t.time() >= APERTURA or forzar:
+            try:
+                precios, hora = panel()
+                dia["error"] = None
+            except Exception as e:
+                dia["error"] = f"{t:%H:%M} {e}"
+                print("BYMA:", e, flush=True)
 
         may = mayorista()
         if may is None:
@@ -207,9 +232,12 @@ def main():
             dia["puntos"] = sorted(pts, key=lambda p: p["t"])
         dia["actualizado"] = t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-        # Feriado: después de una hora, si todos los precios siguen idénticos al primero, no hubo rueda.
+        # Feriado: después de una hora de bonos con precios idénticos, o a las 12 sin ningún precio de bonos, no hubo rueda.
         pts = dia["puntos"]
-        if len(pts) >= 25 and all(all(p[e] == pts[0][e] for e in ESPECIES) for p in pts):
+        con_bonos = [p for p in pts if any(p.get(e) for e in ESPECIES)]
+        sin_rueda = (not con_bonos and t.time() >= dt.time(12, 0) and not forzar) or \
+            (len(con_bonos) >= 25 and all(all(p.get(e) == con_bonos[0].get(e) for e in ESPECIES) for p in con_bonos))
+        if sin_rueda:
             print("Precios sin cambios en una hora: parece feriado, se descarta el día.")
             archivo.unlink(missing_ok=True)
             previos = sorted((DIR / "intradia").glob("20??-??-??.json"))
