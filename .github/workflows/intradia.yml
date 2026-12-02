@@ -1,14 +1,23 @@
 name: Intradiario (cada 2 min)
 
+# Los horarios programados de GitHub a veces se atrasan horas o se saltean. Por eso:
+#  - hay varios arranques temprano a la mañana (cuando GitHub está menos cargado): el primero que salga
+#    espera hasta las 10 hs y toma precios toda la rueda; los demás quedan en espera y, si arrancan
+#    con la rueda ya terminada, salen enseguida;
+#  - antes del límite de 6 h de GitHub, la corrida lanza sola su continuación (no depende del cron).
 on:
   schedule:
-    - cron: "15 13 * * 1-5"   # 10:15 en Buenos Aires
+    # GitHub usa hora UTC. Argentina = UTC-3.
+    - cron: "7 9 * * 1-5"     # 06:07 en Buenos Aires
+    - cron: "7 11 * * 1-5"    # 08:07
+    - cron: "37 12 * * 1-5"   # 09:37
+    - cron: "15 13 * * 1-5"   # 10:15, respaldo
     - cron: "0 16 * * 1-5"    # 13:00, respaldo
-    - cron: "0 18 * * 1-5"    # 15:00, respaldo / continuación
   workflow_dispatch: {}
 
 permissions:
   contents: write
+  actions: write      # para lanzar la continuación
 
 concurrency:
   group: intradia
@@ -29,4 +38,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Tomar precios durante la rueda
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/intradia.py
