@@ -1,16 +1,22 @@
 {
- "actualizado": "2026-12-01T22:05:59Z",
+ "actualizado": "2026-12-02T00:19:19Z",
  "ultimaRueda": "2026-12-01",
  "fuentes": {
-  "al30": "ok",
-  "al30d": "ok",
-  "al30c": "ok",
-  "gd30": "ok",
-  "gd30d": "ok",
-  "gd30c": "ok",
+  "al30": "error",
+  "al30d": "error",
+  "al30c": "error",
+  "gd30": "error",
+  "gd30d": "error",
+  "gd30c": "error",
   "mayorista": "ok"
  },
  "mensajes": [
-  "2025-09-18: cable GD30 fuera de línea (1589 vs 1461), se descarta."
+  "AL30 (histórico): https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=AL30+24HS&resolution=D&from=1735700400&to=1796180340 (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f97167a4980>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))",
+  "AL30D (histórico): https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=AL30D+24HS&resolution=D&from=1735700400&to=1796180340 (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f97167a4290>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))",
+  "AL30C (histórico): https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=AL30C+24HS&resolution=D&from=1735700400&to=1796180340 (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f9716703dd0>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))",
+  "GD30 (histórico): https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=GD30+24HS&resolution=D&from=1735700400&to=1796180340 (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f9716703e60>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))",
+  "GD30D (histórico): https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=GD30D+24HS&resolution=D&from=1735700400&to=1796180340 (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f97167a5be0>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))",
+  "GD30C (histórico): https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/chart/historical-series/history?symbol=GD30C+24HS&resolution=D&from=1735700400&to=1796180340 (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f97167a5520>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))",
+  "Panel del día: https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/public-bonds: HTTPSConnectionPool(host='open.bymadata.com.ar', port=443): Max retries exceeded with url: /vanoms-be-core/rest/api/bymadata/free/public-bonds (Caused by ConnectTimeoutError(<HTTPSConnection(host='open.bymadata.com.ar', port=443) at 0x7f9716702a50>, 'Connection to open.bymadata.com.ar timed out. (connect timeout=40)'))"
  ]
 }
