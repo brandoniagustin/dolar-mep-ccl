@@ -13,11 +13,13 @@ disparar un deploy de GitHub Pages cada 2 minutos. La rama se reescribe con un
 
 Cada punto: {"t": "HH:MM" (hora de la toma), "hora": hora de la última operación
 que informa BYMA, "al30", "al30d", "al30c", "gd30", "gd30d", "gd30c",
-"may": dólar mayorista spot de A3 Mercados en el momento de la toma}.
+"may": dólar mayorista spot de A3 Mercados en el momento de la toma,
+"bna": venta del dólar billete del BNA en la pizarra del momento}.
 """
 
 import datetime as dt
 import json
+import re
 import os
 import subprocess
 import sys
@@ -33,6 +35,9 @@ BYMA = "https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free"
 UA = {"User-Agent": "Mozilla/5.0 (dolar-mep-ccl)", "Accept": "application/json"}
 ESPECIES = [f"{b}{s}" for b in ("al30", "gd30") for s in ("", "d", "c")]
 A3 = "https://api.marketdata.mae.com.ar/api/mercado/datos/FOR"   # panel de Forex de A3 Mercados (MAE)
+BNA = "https://www.bna.com.ar"                                   # pizarra de billetes del Banco Nación
+UA_WEB = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+          "Accept-Language": "es-AR,es;q=0.9"}
 
 INTERVALO = int(os.environ.get("INTERVALO", "120"))      # segundos entre tomas
 APERTURA = dt.time(10, 30)     # rueda de bonos en BYMA
@@ -158,6 +163,66 @@ def mayorista():
     return None
 
 
+def _num(txt):
+    # la pizarra de billetes usa coma decimal (1645,00); la de divisas, punto (1615.0000)
+    return float(txt.replace(".", "").replace(",", ".")) if "," in txt else float(txt)
+
+
+def _fecha_iso(dmy):
+    d, m, a = (int(x) for x in dmy.split("/"))
+    return f"{a:04d}-{m:02d}-{d:02d}"
+
+
+def bna_pizarra():
+    """Dólar del BNA en la home de Personas: {"billete": {fecha, compra, venta, hora}, "divisa": {fecha, compra, venta}}."""
+    out = {}
+    try:
+        r = requests.get(f"{BNA}/Personas", headers=UA_WEB, timeout=20)
+        if r.status_code != 200:
+            return out
+        t = r.text
+        for tabla in ("billetes", "divisas"):
+            i = t.find(f'id="{tabla}"')
+            if i < 0:
+                continue
+            bloque = t[i:i + 3000]
+            f = re.search(r"(\d{1,2}/\d{1,2}/\d{4})", bloque)
+            m = re.search(r"Dolar U\.?S\.?A\s*</td>\s*<td[^>]*>\s*([\d.,]+)\s*</td>\s*<td[^>]*>\s*([\d.,]+)", bloque)
+            if not m:
+                continue
+            dato = {"fecha": _fecha_iso(f.group(1)) if f else None, "compra": _num(m.group(1)), "venta": _num(m.group(2))}
+            if tabla == "billetes":
+                h = re.search(r"Hora Actualizaci[oó]n:\s*(\d{1,2}:\d{2})", bloque)
+                dato["hora"] = h.group(1) if h else None
+            out["billete" if tabla == "billetes" else "divisa"] = dato
+    except (requests.RequestException, ValueError):
+        pass
+    return out
+
+
+def bna_historico(fecha):
+    """Cotizaciones del dólar billete del BNA de los días que el BNA lista hasta esa fecha: [{fecha, compra, venta}]."""
+    try:
+        r = requests.get(f"{BNA}/Cotizador/HistoricoPrincipales", headers=UA_WEB, timeout=20,
+                         params={"id": "billetes", "fecha": f"{fecha.day}/{fecha.month}/{fecha.year}", "idMoneda": "22"})
+        filas = re.findall(r"Dolar U\.?S\.?A\s*</td>\s*<td[^>]*>\s*([\d.,]+)\s*</td>\s*<td[^>]*>\s*([\d.,]+)\s*</td>\s*<td[^>]*>\s*(\d{1,2}/\d{1,2}/\d{4})", r.text)
+        return sorted(({"fecha": _fecha_iso(f), "compra": _num(c), "venta": _num(v)} for c, v, f in filas), key=lambda x: x["fecha"])
+    except (requests.RequestException, ValueError):
+        return []
+
+
+def bna_referencias(hoy):
+    """Cierre del BNA del día hábil anterior y del último día del año pasado (base del acumulado anual)."""
+    ref = {}
+    previos = [x for x in bna_historico(hoy) if x["fecha"] < hoy.isoformat()]
+    if previos:
+        ref["anterior"] = previos[-1]
+    base = [x for x in bna_historico(dt.date(hoy.year - 1, 12, 31)) if x["fecha"] < f"{hoy.year}-01-01"]
+    if base:
+        ref["base"] = base[-1]
+    return ref
+
+
 def relanzar():
     """Lanza otra corrida de este mismo workflow para seguir la rueda (GitHub corta cada job a las 6 h).
     No depende de los horarios programados de GitHub, que a veces se atrasan horas."""
@@ -197,6 +262,12 @@ def main():
     dia = json.loads(archivo.read_text(encoding="utf-8")) if archivo.exists() else {"fecha": hoy.isoformat(), "puntos": []}
     dia["intervalo"] = INTERVALO
     dia["demora"] = "~20 min (Open BYMA Data)"
+    ref = bna_referencias(hoy)
+    if ref.get("anterior"):
+        dia["bnaAnterior"] = ref["anterior"]
+    if ref.get("base"):
+        dia["bnaBase"] = ref["base"]
+    print("BNA referencias:", ref, flush=True)
 
     # Espera la apertura del mercado de cambios (10 hs). Los bonos se consultan desde las 10:30.
     while ahora().time() < APERTURA_MAY and not forzar:
@@ -224,9 +295,14 @@ def main():
         may = mayorista()
         if may is None:
             print("A3: sin precio del mayorista", flush=True)
+        bna = bna_pizarra()
+        billete = bna.get("billete") if bna.get("billete") and bna["billete"].get("fecha") == hoy.isoformat() else None
+        if billete:
+            dia["bna"] = billete   # solo la pizarra de hoy (antes de que el BNA la cambie muestra la del día anterior)
 
         if precios or may:
-            punto = {"t": f"{t:%H:%M}", "hora": hora, **{e: precios.get(e) for e in ESPECIES}, "may": may}
+            punto = {"t": f"{t:%H:%M}", "hora": hora, **{e: precios.get(e) for e in ESPECIES}, "may": may,
+                     "bna": billete["venta"] if billete else None}
             pts = [p for p in dia["puntos"] if p["t"] != punto["t"]]
             pts.append(punto)
             dia["puntos"] = sorted(pts, key=lambda p: p["t"])
@@ -255,7 +331,7 @@ def main():
             (DIR / "intradia" / "hoy.json").write_text(texto, encoding="utf-8")
             podar()
             ok = publicar(f"Intradiario {hoy} {t:%H:%M}")
-            print(f"{t:%H:%M} {precios} hora BYMA {hora} · mayorista A3 {may} · {'subido' if ok else 'NO subido'}", flush=True)
+            print(f"{t:%H:%M} {precios} hora BYMA {hora} · mayorista A3 {may} · BNA {bna} · {'subido' if ok else 'NO subido'}", flush=True)
 
         if forzar and "--una" in sys.argv:
             break
