@@ -184,7 +184,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 
   <section class="panel" id="p-precios">
     <h2>MEP, cable y canje</h2>
-    <p class="sub">Cierre de cada rueda. MEP, cable y BNA en pesos por dólar (eje izquierdo); canje en % (eje derecho). Tocá cada serie para mostrarla u ocultarla.</p>
+    <p class="sub">Cierre de cada rueda. MEP, cable, oficial A3 y BNA en pesos por dólar (eje izquierdo); canje en % (eje derecho). Tocá cada serie para mostrarla u ocultarla.</p>
     <div class="seg rango-panel" id="rango" role="group" aria-label="Período">
       <span class="lbl">Período</span>
       <button data-v="1M" aria-pressed="false">1M</button>
@@ -194,7 +194,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       <button data-v="YTD" aria-pressed="false">Este año</button>
       <button data-v="ALL" aria-pressed="false">Desde 2025</button>
     </div>
-    <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="bna" aria-pressed="true"><i style="background:var(--bna)"></i>BNA billete</button></div>
+    <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="may" aria-pressed="true"><i style="background:var(--may)"></i>Oficial (A3)</button><button data-k="bna" aria-pressed="true"><i style="background:var(--bna)"></i>BNA billete</button></div>
     <div class="chart" id="ch-precios"></div>
     <div class="firma">Agustín Brandoni · @brandoniagustin</div>
   </section>
@@ -223,7 +223,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 
 <script>
 (() => {
-  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '', ver: { hoy: { mep: true, ccl: true, canje: true, may: true, bna: true }, hist: { mep: true, ccl: true, canje: true, bna: true } } };
+  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '', ver: { hoy: { mep: true, ccl: true, canje: true, may: true, bna: true }, hist: { mep: true, ccl: true, canje: true, may: true, bna: true } } };
   const fmtP = (v) => v == null ? '—' : '$' + v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtP0 = (v) => '$' + Math.round(v).toLocaleString('es-AR');
   const fmtPct = (v, d = 2) => v == null ? '—' : (v * 100).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
@@ -238,7 +238,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     return state.filas.map((f) => {
       const p = f[b], d = f[b + 'd'], c = f[b + 'c'];
       const mep = p && d ? p / d : null, ccl = p && c ? p / c : null;
-      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null, may: f.may ?? null, bna: f.bna ?? null };
+      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null, may: f.may ?? null, bna: f.bna ?? null,
+        bMep: mep && f.may ? mep / f.may - 1 : null, bCcl: ccl && f.may ? ccl / f.may - 1 : null };
     }).filter((r) => r.mep != null || r.ccl != null);
   }
 
