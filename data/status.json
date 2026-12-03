@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T00:00:38Z",
+ "actualizado": "2026-12-03T16:14:42Z",
  "ultimaRueda": "2026-12-02",
  "fuentes": {
   "al30": "ok",
@@ -8,7 +8,8 @@
   "gd30": "ok",
   "gd30d": "ok",
   "gd30c": "ok",
-  "mayorista": "ok"
+  "mayorista": "ok",
+  "bna": "ok"
  },
  "mensajes": [
   "2025-09-18: cable GD30 fuera de línea (1589 vs 1461), se descarta."
