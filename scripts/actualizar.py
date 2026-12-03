@@ -6,11 +6,13 @@ desde el 1/1/2025, así que si un día falla, se completa solo al día siguiente
 Guarda data/series.json: una fila por rueda
   {fecha, al30, al30d, al30c, gd30, gd30d, gd30c}   (precios de cierre a 24 hs, cada 100 VN)
   + may: cierre del dólar mayorista spot de A3 Mercados (USMEP contado), para la brecha con el oficial
+  + bna / bnac: dólar billete del Banco Nación, venta y compra
 La página calcula MEP = pesos / D, cable = pesos / C y canje = cable / MEP - 1.
 """
 
 import datetime as dt
 import json
+import re
 import statistics
 import sys
 import time
@@ -29,6 +31,9 @@ BONOS = ["al30", "gd30"]
 ESPECIES = [f"{b}{s}" for b in BONOS for s in ("", "d", "c")]
 A3_HIST = "https://api.marketdata.mae.com.ar/api/mercado/titulo/historicoforex"
 A3_HDR = {**UA, "Origin": "https://marketdata.mae.com.ar", "Referer": "https://marketdata.mae.com.ar/forex/historico"}
+BNA = "https://www.bna.com.ar"
+UA_WEB = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+          "Accept-Language": "es-AR,es;q=0.9"}
 
 urllib3.disable_warnings()  # el certificado de BYMA suele venir con la cadena incompleta
 mensajes = []
@@ -111,6 +116,45 @@ def a3_mayorista(hoy):
     return out
 
 
+def bna_historico(fecha):
+    """Dólar billete del BNA (compra y venta) de los días que el BNA lista alrededor de esa fecha (día anterior, el día y el siguiente)."""
+    r = requests.get(f"{BNA}/Cotizador/HistoricoPrincipales", headers=UA_WEB, timeout=20,
+                     params={"id": "billetes", "fecha": f"{fecha.day}/{fecha.month}/{fecha.year}", "idMoneda": "22"})
+    r.raise_for_status()
+    num = lambda x: float(x.replace(".", "").replace(",", ".")) if "," in x else float(x)
+    out = []
+    for c, v, f in re.findall(r"Dolar U\.?S\.?A\s*</td>\s*<td[^>]*>\s*([\d.,]+)\s*</td>\s*<td[^>]*>\s*([\d.,]+)\s*</td>\s*<td[^>]*>\s*(\d{1,2}/\d{1,2}/\d{4})", r.text):
+        d, m, a = (int(x) for x in f.split("/"))
+        out.append({"fecha": f"{a:04d}-{m:02d}-{d:02d}", "compra": num(c), "venta": num(v)})
+    return out
+
+
+def completar_bna(por_fecha):
+    """Agrega a cada rueda la cotización del billete del BNA (bna = venta, bnac = compra). Solo consulta las que faltan."""
+    faltan = sorted(f for f, fila in por_fecha.items() if fila.get("bna") is None)
+    vistas, consultas, errores = set(), 0, 0
+    for f in faltan:
+        if f in vistas:
+            continue
+        try:
+            filas = bna_historico(dt.date.fromisoformat(f) + dt.timedelta(days=1))   # trae f, f+1 y f+2
+            errores = 0
+        except Exception as e:
+            errores += 1
+            if errores >= 5:
+                raise RuntimeError(f"el BNA no responde ({e})")
+            continue
+        consultas += 1
+        vistas.add(f)
+        for x in filas:
+            vistas.add(x["fecha"])
+            if x["fecha"] in por_fecha:
+                por_fecha[x["fecha"]]["bna"] = x["venta"]
+                por_fecha[x["fecha"]]["bnac"] = x["compra"]
+        time.sleep(0.2)
+    return consultas
+
+
 def limpiar(filas):
     """Descarta precios D o C que dan un MEP o cable fuera de línea (más de 8% contra la mediana de ±5 ruedas)."""
     for b in BONOS:
@@ -184,9 +228,17 @@ def main():
         estado["mayorista"] = "error"
         log(f"Mayorista A3: {e}")
 
+    try:
+        n = completar_bna({f: x for f, x in por_fecha.items() if f >= DESDE.isoformat()})
+        estado["bna"] = "ok"
+        print(f"BNA: {n} consultas al histórico")
+    except Exception as e:
+        estado["bna"] = "error"
+        log(f"BNA: {e}")
+
     filas = [por_fecha[f] for f in sorted(por_fecha) if f >= DESDE.isoformat()]
     for f in filas:
-        for esp in ESPECIES + ["may"]:
+        for esp in ESPECIES + ["may", "bna", "bnac"]:
             f.setdefault(esp, None)
     filas = limpiar(filas)
 
