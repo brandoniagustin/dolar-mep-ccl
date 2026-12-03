@@ -30,7 +30,7 @@
   --bg: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
   --up: #b42318; --down: #006c10; --pos: #0a8f2a; --neg: #d92d20;
-  --mep: #257de0; --ccl: #f47230; --canje: #00b894; --may: #7c5cd6; --a35: #b8860b;
+  --mep: #257de0; --ccl: #f47230; --canje: #00b894; --may: #7c5cd6; --bna: #d6336c;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
 }
@@ -39,18 +39,18 @@
     --bg: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
     --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
     --up: #f2786d; --down: #53c556; --pos: #4cc764; --neg: #f2786d;
-    --mep: #338ced; --ccl: #e76624; --canje: #00a888; --may: #9b85ee; --a35: #d9a93a;
+    --mep: #338ced; --ccl: #e76624; --canje: #00a888; --may: #9b85ee; --bna: #f0679a;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
   --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
   --up: #f2786d; --down: #53c556; --pos: #4cc764; --neg: #f2786d;
-  --mep: #338ced; --ccl: #e76624; --canje: #00a888; --may: #9b85ee; --a35: #d9a93a;
+  --mep: #338ced; --ccl: #e76624; --canje: #00a888; --may: #9b85ee; --bna: #f0679a;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14.5px; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 20px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 20px; }
 h1 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0; text-align: center; display: flex; justify-content: center; align-items: center; gap: .45em; flex-wrap: wrap; }
 h1 svg { width: 1.4em; height: .93em; border: 1px solid var(--ring); border-radius: 2px; flex: none; }
 @media (max-width: 560px) { h1 { font-size: clamp(14px, 4.4vw, 22px); flex-wrap: nowrap; gap: .35em; white-space: nowrap; } }
@@ -61,7 +61,16 @@ h1 svg { width: 1.4em; height: .93em; border: 1px solid var(--ring); border-radi
 .seg .lbl { font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
 .seg button { font: inherit; font-size: 12.5px; padding: 5px 12px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.cards .card { padding-left: 10px; padding-right: 10px; }
+.bna { width: auto; margin: 8px auto 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bna th { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0 8px 0; text-align: center; }
+.bna th, .bna td { border: 0; background: none; }
+.bna td { padding: 0 8px 2px; text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: 19px; }
+.bna td.l { text-align: left; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+@media (max-width: 1000px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .cards { grid-template-columns: 1fr 1fr; } .cards .card:last-child { grid-column: span 2; } }
+@media (max-width: 420px) { .cards { grid-template-columns: 1fr; } .cards .card:last-child { grid-column: span 1; } }
 .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px; text-align: center; }
 .mkt { display: block; width: fit-content; margin: 3px auto 0; font-size: 12px; font-weight: 600; }
 .mkt::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 0; }
@@ -116,7 +125,6 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 .toggles button i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .toggles button[aria-pressed="false"] { color: var(--ink-2); opacity: .55; text-decoration: line-through; }
 .toggles button[aria-pressed="false"] i { background: var(--axis) !important; }
-.toggles button i.punteada { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
 </style>
 </head>
 <body>
@@ -140,19 +148,20 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     <div class="card"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div><div class="d" id="y-ccl">&nbsp;</div><div class="d" id="b-ccl">&nbsp;</div></div>
     <div class="card"><div class="k"><i style="background:var(--canje)"></i>Canje</div><div class="v" id="c-canje">—</div><div class="d" id="d-canje">&nbsp;</div><div class="d" id="y-canje">&nbsp;</div></div>
     <div class="card"><div class="k"><i style="background:var(--may)"></i>Dólar oficial (A3)</div><div class="mkt" id="e-may"></div><div class="v" id="c-may">—</div><div class="d" id="d-may">&nbsp;</div><div class="d" id="y-may">&nbsp;</div></div>
+    <div class="card"><div class="k"><i style="background:var(--bna)"></i>Dólar BNA (billete)</div><table class="bna" id="t-bna"></table><div class="d" id="k-bna">&nbsp;</div><div class="d" id="d-bna">&nbsp;</div><div class="d" id="y-bna">&nbsp;</div><div class="d" id="b-bna">&nbsp;</div></div>
   </section>
 
   <section class="panel" id="p-hoy">
     <h2>Hoy, cada 2 minutos<span class="live" id="hoy-estado"></span></h2>
     <p class="sub" id="hoy-sub">Último operado a 24 hs, con unos 20 minutos de demora (Open BYMA Data). Se actualiza solo mientras tenés la página abierta. Canje en el eje derecho.</p>
-    <div class="legend toggles" id="ver-hoy" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="may" aria-pressed="true"><i style="background:var(--may)"></i>Oficial (A3)</button></div>
+    <div class="legend toggles" id="ver-hoy" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="may" aria-pressed="true"><i style="background:var(--may)"></i>Oficial (A3)</button><button data-k="bna" aria-pressed="true"><i style="background:var(--bna)"></i>BNA billete</button></div>
     <div class="chart" id="ch-hoy"></div>
     <div class="firma">Agustín Brandoni · @brandoniagustin</div>
   </section>
 
   <section class="panel" id="p-precios">
-    <h2>MEP, cable, canje y brechas</h2>
-    <p class="sub">Cierre de cada rueda. MEP, cable y A3500 en pesos por dólar (eje izquierdo); canje y brechas en % (eje derecho). Las brechas son del MEP y del cable contra la A3500 del BCRA. Tocá cada serie para mostrarla u ocultarla.</p>
+    <h2>MEP, cable y canje</h2>
+    <p class="sub">Cierre de cada rueda. MEP, cable y BNA en pesos por dólar (eje izquierdo); canje en % (eje derecho). Tocá cada serie para mostrarla u ocultarla.</p>
     <div class="seg rango-panel" id="rango" role="group" aria-label="Período">
       <span class="lbl">Período</span>
       <button data-v="1M" aria-pressed="false">1M</button>
@@ -162,7 +171,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       <button data-v="YTD" aria-pressed="false">Este año</button>
       <button data-v="ALL" aria-pressed="false">Desde 2025</button>
     </div>
-    <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="a35" aria-pressed="true"><i style="background:var(--a35)"></i>A3500 (BCRA)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="bMep" aria-pressed="true"><i class="punteada" style="color:var(--mep)"></i>Brecha MEP</button><button data-k="bCcl" aria-pressed="true"><i class="punteada" style="color:var(--ccl)"></i>Brecha cable</button></div>
+    <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="bna" aria-pressed="true"><i style="background:var(--bna)"></i>BNA billete</button></div>
     <div class="chart" id="ch-precios"></div>
     <div class="firma">Agustín Brandoni · @brandoniagustin</div>
   </section>
@@ -182,8 +191,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
   </section>
 
   <footer>
-    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA y del BCRA.</div>
-    <div>Fuente: precios de cierre de AL30, AL30D, AL30C, GD30, GD30D y GD30C a 24 hs de <a href="https://open.bymadata.com.ar/" rel="noopener">Open BYMA Data</a>; tipo de cambio de referencia A3500 del <a href="https://www.bcra.gob.ar/" rel="noopener">BCRA</a>.</div>
+    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA, A3 Mercados y BNA.</div>
+    <div>Fuentes: AL30, AL30D, AL30C, GD30, GD30D y GD30C a 24 hs de <a href="https://open.bymadata.com.ar/" rel="noopener">Open BYMA Data</a>; dólar mayorista spot de <a href="https://marketdata.mae.com.ar/forex" rel="noopener">A3 Mercados</a>; dólar billete del <a href="https://www.bna.com.ar/Personas" rel="noopener">Banco Nación</a>.</div>
     <div>Datos actualizados: <span id="actualizado">—</span>. Se actualiza solo de lunes a viernes después del cierre.</div>
     <div id="errores" class="err" hidden></div>
   </footer>
@@ -191,7 +200,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 
 <script>
 (() => {
-  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '', ver: { hoy: { mep: true, ccl: true, canje: true, may: true }, hist: { mep: true, ccl: true, a35: true, canje: true, bMep: true, bCcl: true } }, a35: new Map() };
+  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '', ver: { hoy: { mep: true, ccl: true, canje: true, may: true, bna: true }, hist: { mep: true, ccl: true, canje: true, bna: true } } };
   const fmtP = (v) => v == null ? '—' : '$' + v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtP0 = (v) => '$' + Math.round(v).toLocaleString('es-AR');
   const fmtPct = (v, d = 2) => v == null ? '—' : (v * 100).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
@@ -203,16 +212,10 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 
   function serie() {
     const b = state.bono;
-    // A3500 del BCRA de esa rueda: base de las brechas del gráfico. Si un día hubo precios en BYMA pero el BCRA no publicó
-    // (o todavía no publicó la de hoy), se usa la última A3500 anterior.
-    let ultA35 = null;
     return state.filas.map((f) => {
       const p = f[b], d = f[b + 'd'], c = f[b + 'c'];
       const mep = p && d ? p / d : null, ccl = p && c ? p / c : null;
-      if (state.a35.has(f.fecha)) ultA35 = state.a35.get(f.fecha);
-      const a35 = ultA35;
-      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null, may: f.may ?? null,
-        a35, bMep: mep && a35 ? mep / a35 - 1 : null, bCcl: ccl && a35 ? ccl / a35 - 1 : null };
+      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null, may: f.may ?? null, bna: f.bna ?? null };
     }).filter((r) => r.mep != null || r.ccl != null);
   }
 
@@ -270,6 +273,14 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       r.bMep = r.mep && v ? r.mep / v - 1 : null;
       r.bCcl = r.ccl && v ? r.ccl / v - 1 : null;
     });
+    // BNA billete (venta): el valor de la pizarra vigente a la hora de cada punto
+    const bnas = h.puntos.filter((pt) => pt.bna).map((pt) => ({ t: pt.t, v: pt.bna })).sort((a, b2) => (a.t < b2.t ? -1 : 1));
+    rows.forEach((r) => {
+      let v = null;
+      for (const m of bnas) { if (m.t <= r.hhmm) v = m.v; else break; }
+      if (v == null && bnas.length && bnas[0].t <= r.toma) v = bnas[0].v;
+      r.bna = v;
+    });
     return rows.filter((r) => r.mep != null || r.ccl != null);
   }
 
@@ -293,19 +304,19 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     { k: 'ccl', label: 'Cable', color: 'var(--ccl)', fmt: fmtP },
     { k: 'canje', label: 'Canje', color: 'var(--canje)', fmt: fmtPct },
     { k: 'may', label: 'Oficial (A3)', color: 'var(--may)', fmt: fmtP },
-    { k: 'a35', label: 'A3500 (BCRA)', color: 'var(--a35)', fmt: fmtP },
+    { k: 'bna', label: 'BNA billete', color: 'var(--bna)', fmt: fmtP },
     { k: 'bMep', label: 'Brecha MEP', fmt: fmtPct, brecha: true },
     { k: 'bCcl', label: 'Brecha cable', fmt: fmtPct, brecha: true }
   ];
-  // Dibuja los precios (MEP, cable, oficial, A3500) en el eje izquierdo y los porcentajes (canje y brechas) en el derecho,
-  // según lo que esté seleccionado. Si solo quedan porcentajes, van solos con su escala a la izquierda.
+  // Dibuja MEP y cable en el eje izquierdo y el canje en el derecho, según lo que esté seleccionado.
+  // Si solo queda el canje, va solo con su escala a la izquierda.
   function grafico(el, data, ver, base) {
     const pct = { fmtAxis: (d) => fmtPct(d, 1), fmtLab: (d) => fmtPct(d, 1) };
-    const prim = [['mep', 'var(--mep)'], ['ccl', 'var(--ccl)'], ['may', 'var(--may)'], ['a35', 'var(--a35)']].filter(([k]) => ver[k]).map(([k, color]) => ({ k, color }));
-    const sec = [['canje', 'var(--canje)'], ['bMep', 'var(--mep)', '5 4'], ['bCcl', 'var(--ccl)', '5 4']].filter(([k]) => ver[k]).map(([k, color, dash]) => ({ k, color, dash, ...pct }));
+    const prim = [['mep', 'var(--mep)'], ['ccl', 'var(--ccl)'], ['may', 'var(--may)'], ['bna', 'var(--bna)']].filter(([k]) => ver[k]).map(([k, color]) => ({ k, color }));
     const tip = TIP.filter((r) => ver[r.k] || (r.brecha && 'may' in ver));
-    if (prim.length) lineChart(el, data, prim, { ...base, tip, fmtAxis: fmtP0, fmtLab: fmtP0, y2: sec.length ? sec : null });
-    else lineChart(el, data, sec, { ...base, tip, ...pct });
+    if (prim.length) lineChart(el, data, prim, { ...base, tip, fmtAxis: fmtP0, fmtLab: fmtP0,
+      y2: ver.canje ? { k: 'canje', color: 'var(--canje)', ...pct } : null });
+    else lineChart(el, data, [{ k: 'canje', color: 'var(--canje)' }], { ...base, tip, ...pct });
   }
 
   function renderHoy(sh) {
@@ -345,7 +356,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       for (let x = s.length - 1; x >= 0; x--) if (s[x].fecha < anio + '-01-01' && s[x][k] != null) { b = x; break; }
       if (b < 0) { yEl.textContent = ' '; return; }
       const [t, sg] = variacion(k, valor, s[b][k]);
-      pintar(yEl, 'En ' + anio + ' (YTD)', t, sg, '');
+      pintar(yEl, 'YTD', t, sg, '');
     };
     [['mep', fmtP], ['ccl', fmtP], ['canje', fmtPct]].forEach(([k, f]) => {
       const dEl = document.getElementById('d-' + k);
@@ -353,8 +364,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
         const h = [...sh].reverse().find((r) => r[k] != null), i = lastOf(k);
         if (h) {
           document.getElementById('c-' + k).textContent = f(h[k]);
-          const pre = h.operado ? 'Operado hoy ' + h.hhmm : 'Hoy ' + h.hhmm + ' (~20 min de demora)';
-          if (i >= 0) { const [t, sg] = variacion(k, h[k], s[i][k]); pintar(dEl, pre, t, sg, ' vs cierre ' + fFecha(s[i].fecha)); }
+          const pre = 'Hoy ' + h.hhmm;
+          if (i >= 0) { const [t, sg] = variacion(k, h[k], s[i][k]); pintar(dEl, pre, t, sg, ''); }
           else pintar(dEl, pre);
           ytd(k, h[k], h.fecha);
           return;
@@ -364,12 +375,13 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       document.getElementById('c-' + k).textContent = i >= 0 ? f(s[i][k]) : '—';
       if (i < 0) { dEl.textContent = ' '; document.getElementById('y-' + k).textContent = ' '; return; }
       ytd(k, s[i][k], s[i].fecha);
-      const pre = 'Al ' + fFecha(s[i].fecha);
-      if (j >= 0) { const [t, sg] = variacion(k, s[i][k], s[j][k]); pintar(dEl, pre, t, sg, ' vs rueda anterior'); }
+      const pre = 'Día';
+      if (j >= 0) { const [t, sg] = variacion(k, s[i][k], s[j][k]); pintar(dEl, pre, t, sg, ''); }
       else pintar(dEl, pre);
     });
     oficial(s, sh, usarHoy, pintar, variacion, ytd);
     brechas(s, sh, usarHoy);
+    tarjetaBna(s, sh, usarHoy, pintar, variacion);
   }
 
   // Mercado de cambios (mayorista): abierto de lunes a viernes de 10 a 15 hs
@@ -395,20 +407,47 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     if (mays.length && (i < 0 || h.fecha > s[i].fecha)) {
       const ult = mays[mays.length - 1];
       vEl.textContent = fmtP(ult.may);
-      const pre = (h.fecha === hoyBA() ? 'Hoy ' : fFecha(h.fecha) + ' ') + ult.t + ' (sin demora)';
-      if (i >= 0) { const [t, sg] = variacion('may', ult.may, s[i].may); pintar(dEl, pre, t, sg, ' vs cierre ' + fFecha(s[i].fecha)); }
+      const pre = (h.fecha === hoyBA() ? 'Hoy ' : fFecha(h.fecha) + ' ') + ult.t;
+      if (i >= 0) { const [t, sg] = variacion('may', ult.may, s[i].may); pintar(dEl, pre, t, sg, ''); }
       else pintar(dEl, pre);
       ytd('may', ult.may, h.fecha);
     } else if (i >= 0) {
       let j = -1; for (let x = i - 1; x >= 0; x--) if (s[x].may != null) { j = x; break; }
       vEl.textContent = fmtP(s[i].may);
-      const pre = 'Al ' + fFecha(s[i].fecha);
-      if (j >= 0) { const [t, sg] = variacion('may', s[i].may, s[j].may); pintar(dEl, pre, t, sg, ' vs rueda anterior'); }
+      const pre = 'Día';
+      if (j >= 0) { const [t, sg] = variacion('may', s[i].may, s[j].may); pintar(dEl, pre, t, sg, ''); }
       else pintar(dEl, pre);
       ytd('may', s[i].may, s[i].fecha);
     } else {
       vEl.textContent = '—'; dEl.textContent = 'Se carga durante la rueda'; yEl.textContent = ' ';
     }
+  }
+
+  // Tarjeta del BNA: pizarra de billetes (venta), variación contra el día anterior, acumulado del año y brechas
+  function tarjetaBna(s, sh, usarHoy, pintar, variacion) {
+    const h = state.hoy || {}, cur = h.bna, ant = h.bnaAnterior, base = h.bnaBase;
+    const tEl = document.getElementById('t-bna'), kEl = document.getElementById('k-bna'), dEl = document.getElementById('d-bna'),
+      yEl = document.getElementById('y-bna'), bEl = document.getElementById('b-bna');
+    const ref = cur || ant;
+    if (!ref) { tEl.replaceChildren(); kEl.textContent = 'Se carga durante la rueda'; dEl.textContent = yEl.textContent = bEl.textContent = ' '; return; }
+    // tabla: compra y venta del billete
+    const fila = (celdas, th) => { const tr = document.createElement('tr'); celdas.forEach((c) => { const td = document.createElement(th ? 'th' : 'td'); td.textContent = c; tr.append(td); }); return tr; };
+    tEl.replaceChildren(fila(['Compra', 'Venta'], true), fila([fmtP(ref.compra), fmtP(ref.venta)]));
+    kEl.className = 'd';
+    kEl.textContent = cur && cur.hora ? 'Actualizado ' + cur.hora : 'Al ' + fFecha(ref.fecha);
+    if (cur && ant) { const [t, sg] = variacion('bna', cur.venta, ant.venta); pintar(dEl, 'Día', t, sg, ''); }
+    else dEl.textContent = ' ';
+    if (base && ref.fecha.slice(0, 4) > base.fecha.slice(0, 4)) {
+      const [t, sg] = variacion('bna', ref.venta, base.venta); pintar(yEl, 'YTD', t, sg, '');
+    } else yEl.textContent = ' ';
+    // brecha del MEP y del cable contra la venta del BNA
+    let mep = null, ccl = null;
+    if (usarHoy) { const r = [...sh].reverse().find((x) => x.mep != null); if (r) { mep = r.mep; ccl = r.ccl; } }
+    else if (s.length) { mep = s[s.length - 1].mep; ccl = s[s.length - 1].ccl; }
+    bEl.className = 'd';
+    if (!mep) { bEl.textContent = ' '; return; }
+    const neg = (txt) => { const b = document.createElement('span'); b.className = 'var'; b.textContent = txt; return b; };
+    bEl.replaceChildren('Brecha MEP ', neg(fmtPct(mep / ref.venta - 1)), ' · CCL ', neg(fmtPct(ccl / ref.venta - 1)));
   }
 
   // Brecha del MEP y del cable contra el oficial, en la tarjeta de cada uno
@@ -430,7 +469,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       el.className = 'd';
       if (v == null) { el.textContent = ' '; return; }
       const b = document.createElement('span'); b.className = 'var'; b.textContent = fmtPct(v);
-      el.replaceChildren('Brecha con el oficial · ', b);
+      el.replaceChildren('Brecha c/ oficial ', b);
     });
   }
 
@@ -442,7 +481,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     el.replaceChildren();
     if (!data.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = opts.vacio || 'Todavía no hay datos. Se cargan con la primera actualización automática.'; el.append(e); return null; }
     const W = el.clientWidth, H = opts.height, narrow = W < 520;
-    const y2s = opts.y2 ? [].concat(opts.y2) : [], y2o = y2s[0];  // series opcionales sobre un eje secundario a la derecha
+    const y2o = opts.y2;  // serie opcional sobre un eje secundario a la derecha
     const m = { t: 12, r: (narrow ? 58 : 74) + (y2o ? (narrow ? 36 : 46) : 0), b: 26, l: narrow ? 46 : 58 };
     const x = d3.scaleUtc().domain(opts.xDomain || d3.extent(data, (d) => d.t)).range([m.l, W - m.r]);
     const vals = data.flatMap((d) => series.map((s) => d[s.k])).filter((v) => v != null);
@@ -452,7 +491,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     const y = d3.scaleLinear().domain([opts.zero ? lo : lo - pad, hi + pad]).nice().range([H - m.b, m.t]);
     let y2 = null;
     if (y2o) {
-      const v2 = data.flatMap((d) => y2s.map((s2) => d[s2.k])).filter((v) => v != null);
+      const v2 = data.map((d) => d[y2o.k]).filter((v) => v != null);
       if (v2.length) {
         const [a2, b2] = d3.extent(v2), p2 = (b2 - a2) * 0.08 || Math.abs(b2) * 0.05 || 0.001;
         y2 = d3.scaleLinear().domain([a2 - p2, b2 + p2]).nice().range([H - m.b, m.t]);
@@ -471,22 +510,22 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       .selectAll('text').attr('dx', -4);
     if (y2) svg.append('g').attr('class', 'axis').attr('transform', `translate(${W},0)`)
       .call(d3.axisLeft(y2).ticks(5).tickFormat(y2o.fmtAxis).tickSize(0)).call((g) => g.select('.domain').remove())
-      .selectAll('text').style('fill', y2s.length === 1 ? y2o.color : null);
+      .selectAll('text').style('fill', y2o.color);
     if (opts.zero && y.domain()[0] < 0) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--axis)');
 
     series.forEach((s) => {
       const line = d3.line().defined((d) => d[s.k] != null).x((d) => x(d.t)).y((d) => y(d[s.k]));
       svg.append('path').datum(data).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2)
-        .attr('stroke-dasharray', s.dash || null).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line);
+        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line);
     });
-    if (y2) y2s.forEach((s2) => {
-      const line2 = d3.line().defined((d) => d[s2.k] != null).x((d) => x(d.t)).y((d) => y2(d[s2.k]));
-      svg.append('path').datum(data).attr('fill', 'none').attr('stroke', s2.color).attr('stroke-width', 1.6).attr('stroke-dasharray', s2.dash || null)
+    if (y2) {
+      const line2 = d3.line().defined((d) => d[y2o.k] != null).x((d) => x(d.t)).y((d) => y2(d[y2o.k]));
+      svg.append('path').datum(data).attr('fill', 'none').attr('stroke', y2o.color).attr('stroke-width', 1.6)
         .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('opacity', 0.9).attr('d', line2);
-    });
+    }
     // etiqueta directa del último valor de cada serie, separadas para que no se pisen
     const todas = series.map((s) => ({ s, sc: y, fmt: opts.fmtLab }));
-    if (y2) y2s.forEach((s2) => todas.push({ s: s2, sc: y2, fmt: s2.fmtLab }));
+    if (y2) todas.push({ s: y2o, sc: y2, fmt: y2o.fmtLab });
     const labs = todas.map((o) => {
       const last = [...data].reverse().find((d) => d[o.s.k] != null);
       return last ? { ...o, d: last, y: o.sc(last[o.s.k]) } : null;
@@ -502,7 +541,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     const g = svg.append('g').style('pointer-events', 'none').style('display', 'none');
     const vline = g.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--axis)');
     const dots = series.map((s) => g.append('circle').attr('r', 4).attr('fill', s.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2));
-    const dots2 = y2 ? y2s.map((s2) => g.append('circle').attr('r', 4).attr('fill', s2.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2)) : [];
+    const dot2 = y2 ? g.append('circle').attr('r', 4).attr('fill', y2o.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2) : null;
     const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
     const bis = d3.bisector((d) => d.t).center;
     function show(t, own) {
@@ -510,7 +549,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
       const d = data[bis(data, t)], px = x(d.t);
       g.style('display', null); vline.attr('x1', px).attr('x2', px);
       series.forEach((s, i) => { if (d[s.k] == null) dots[i].attr('display', 'none'); else dots[i].attr('display', null).attr('cx', px).attr('cy', y(d[s.k])); });
-      y2s.forEach((s2, i) => { if (!dots2[i]) return; if (d[s2.k] == null) dots2[i].attr('display', 'none'); else dots2[i].attr('display', null).attr('cx', px).attr('cy', y2(d[s2.k])); });
+      if (dot2) { if (d[y2o.k] == null) dot2.attr('display', 'none'); else dot2.attr('display', null).attr('cx', px).attr('cy', y2(d[y2o.k])); }
       tip.replaceChildren();
       const b = document.createElement('b'); b.textContent = opts.titulo ? opts.titulo(d) : fFecha(d.fecha); tip.append(b);
       opts.tip.forEach((r) => {
@@ -546,7 +585,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
     cards(s, sh);
     hovers.length = 0;
     renderHoy(sh);
-    grafico(document.getElementById('ch-precios'), v, state.ver.hist, { height: 400, aria: 'Dólar MEP, cable, A3500, canje y brechas por rueda' });
+    grafico(document.getElementById('ch-precios'), v, state.ver.hist, { height: 380, aria: 'Dólar MEP, cable y canje por rueda' });
     tabla(s);
   }
 
@@ -611,21 +650,6 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
   fetch('data/series.json?v=' + v, { cache: 'no-store' }).then((r) => r.json())
     .then((j) => { state.filas = Array.isArray(j) ? j : []; render(); })
     .catch(() => { state.filas = []; render(); });
-  // A3500 del BCRA, rueda por rueda: se toma de la página de Spot y Futuros (misma cuenta de GitHub) y, si no está, de la API del BCRA.
-  (async () => {
-    const fuentes = [
-      ['/Spot-Futuros/data/a3500_diario.json?v=' + v, (j) => j.map((r) => [r.fecha, r.a3500])],
-      ['https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/5?desde=2025-01-01&limit=3000', (j) => j.results[0].detalle.map((r) => [r.fecha, r.valor])]
-    ];
-    for (const [url, leer] of fuentes) {
-      try {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (!r.ok) continue;
-        state.a35 = new Map(leer(await r.json()));
-        if (state.a35.size) { render(); return; }
-      } catch (e) { /* probar la siguiente fuente */ }
-    }
-  })();
   fetch('data/status.json?v=' + v, { cache: 'no-store' }).then((r) => r.json()).then((s) => {
     if (s.actualizado) document.getElementById('actualizado').textContent = new Date(s.actualizado).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' }) + ' hs';
     const malas = Object.entries(s.fuentes || {}).filter(([, x]) => x === 'error').map(([k]) => k.toUpperCase());
