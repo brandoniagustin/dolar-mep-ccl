@@ -1,695 +1,919 @@
 <!DOCTYPE html>
-<html lang="es-AR">
+<html lang="es">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MMD2PZF5"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dólar MEP y cable</title>
-<!-- Si usás un dominio propio, poné acá "usuario/repo" para que la página encuentre los datos del día. -->
-<meta name="repo" content="">
-<meta name="description" content="Dólar MEP, cable y canje en el día, cada 2 minutos, con el dólar oficial de A3 y la brecha. Histórico desde 2025 con AL30 y GD30. Gratis y de uso libre.">
-<!-- Vista previa al compartir el link (WhatsApp, LinkedIn, X, Facebook) -->
-<meta property="og:type" content="website">
-<meta property="og:locale" content="es_AR">
-<meta property="og:site_name" content="Dólar MEP, cable y canje">
-<meta property="og:title" content="Dólar MEP, cable y canje 💵">
-<meta property="og:description" content="El día cada 2 minutos, el dólar oficial de A3 y la brecha. Histórico desde 2025 con AL30 y GD30. Gratis y de uso libre.">
-<meta property="og:url" content="https://brandoniagustin.github.io/dolar-mep-ccl/">
-<meta property="og:image" content="https://brandoniagustin.github.io/dolar-mep-ccl/preview.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dólar MEP, cable y canje: gráfico con el MEP, el cable, el canje y el oficial">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dólar MEP, cable y canje 💵">
-<meta name="twitter:description" content="El día cada 2 minutos, el dólar oficial de A3 y la brecha. Gratis y de uso libre.">
-<meta name="twitter:image" content="https://brandoniagustin.github.io/dolar-mep-ccl/preview.png">
-<meta name="author" content="Agustín Brandoni">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Crect width='18' height='12' fill='%2374ACDF'/%3E%3Crect y='4' width='18' height='4' fill='%23fff'/%3E%3Ccircle cx='9' cy='6' r='1.4' fill='%23F6B40E'/%3E%3C/svg%3E">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<title>Merval&amp;Rofex20 · MSCI Merval y Rofex 20</title>
+<meta name="description" content="MSCI Merval y Rofex 20 calculados a partir del precio de cada acción, con datos públicos de BYMA.">
 <style>
-:root {
-  --bg: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
-  --up: #b42318; --down: #006c10; --pos: #0a8f2a; --neg: #d92d20;
-  --mep: #257de0; --ccl: #f47230; --canje: #00b894; --may: #7c5cd6; --bna: #d6336c;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --serif: Georgia, "Times New Roman", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
-    --up: #f2786d; --down: #53c556; --pos: #4cc764; --neg: #f2786d;
-    --mep: #338ced; --ccl: #e76624; --canje: #00a888; --may: #9b85ee; --bna: #f0679a;
+  :root{
+    --bg:#0d1117; --panel:#151b23; --panel2:#1b222c; --line:#262f3b; --txt:#e6edf3; --mut:#8b97a6;
+    --up:#2fbf71; --down:#f0524f; --acc:#d6a84b;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
-  --up: #f2786d; --down: #53c556; --pos: #4cc764; --neg: #f2786d;
-  --mep: #338ced; --ccl: #e76624; --canje: #00a888; --may: #9b85ee; --bna: #f0679a;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14.5px; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 20px; }
-h1 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0; text-align: center; display: flex; justify-content: center; align-items: center; gap: .45em; flex-wrap: wrap; }
-h1 svg { width: 1.4em; height: .93em; border: 1px solid var(--ring); border-radius: 2px; flex: none; }
-@media (max-width: 560px) { h1 { font-size: clamp(14px, 4.4vw, 22px); flex-wrap: nowrap; gap: .35em; white-space: nowrap; } }
-#ultimo { white-space: nowrap; }
-.lead { margin: 6px auto 0; text-align: center; color: var(--ink-2); max-width: 70ch; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; align-items: center; }
-.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.seg .lbl { font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
-.seg button { font: inherit; font-size: 12.5px; padding: 5px 12px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.cards .card--doble { grid-column: span 2; }
-/* MEP | canje | CCL: el canje va en una "píldora" sobre la línea que separa las dos mitades */
-.dual { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; }
-.dual .mitad { min-width: 0; }
-.puente { position: relative; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
-.puente::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--ring); }
-.pill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 10px; border: 1px solid var(--ring);
-  border-radius: 9px; background: var(--bg); font-size: 11px; line-height: 1.3; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pill .pk { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; color: var(--ink); }
-.pill .pk i { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
-.pill b { font-family: var(--serif); font-weight: 400; font-size: 20px; color: var(--ink); }
-.pill .d { font-size: 11px; }
-.cards .card { padding-left: 10px; padding-right: 10px; }
-.bna { width: auto; margin: 8px auto 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.bna th { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 0 8px 0; text-align: center; }
-.bna th, .bna td { border: 0; background: none; }
-.bna td { padding: 0 8px 2px; text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: 19px; }
-.bna td.l { text-align: left; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); }
-@media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) {
-  .cards { grid-template-columns: 1fr; } .cards .card--doble { grid-column: span 1; }
-  .dual { grid-template-columns: 1fr 1fr; }
-  .dual .mitad:last-child { border-left: 1px solid var(--ring); }
-  .puente { grid-column: 1 / -1; order: 3; margin-top: 10px; }
-  .puente::before { top: 50%; bottom: auto; left: 0; right: 0; border-left: 0; border-top: 1px solid var(--ring); }
-  .pill { flex-direction: row; gap: 8px; } .pill b { font-size: 17px; }
-  .dual .v { font-size: 23px; } .dual .k { font-size: 13.5px; }
-}
-.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px; text-align: center; }
-.mkt { display: block; width: fit-content; margin: 3px auto 0; font-size: 12px; font-weight: 600; }
-.mkt::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 0; }
-.mkt.abierto { color: var(--pos); } .mkt.cerrado { color: var(--neg); }
-.card .k { font-size: 15px; font-weight: 700; letter-spacing: .02em; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
-.card .k i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
-.card .v { font-family: var(--serif); font-size: 28px; margin: 4px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.card .d { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.card .d .var { font-weight: 700; color: var(--ink); }
-.card .d .var.pos { color: var(--pos); } .card .d .var.neg { color: var(--neg); }
-.panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px; min-width: 0; }
-.panel h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
-.panel .sub { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-.chart { position: relative; }
-.chart svg { display: block; width: 100%; overflow: visible; }
-.chart text { fill: var(--ink-2); font-size: 12px; font-family: var(--sans); }
-.chart .grid line { stroke: var(--grid); }
-.chart .axis path, .chart .axis line { stroke: var(--axis); }
-.chart .lab { font-variant-numeric: tabular-nums; fill: var(--ink); font-weight: 600; }
-.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); box-shadow: 0 4px 16px rgba(0,0,0,.14); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
-.tip b { display: block; margin-bottom: 4px; }
-.tip div { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
-.tip div span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
-.tip i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
-.empty { text-align: center; color: var(--ink-2); padding: 60px 10px; }
-details summary { cursor: pointer; font-weight: 600; font-size: 16px; }
-.tablewrap { overflow-x: auto; margin-top: 10px; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
-th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
-th:first-child, td:first-child { text-align: left; }
-.note { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
-footer { font-size: 12.5px; color: var(--ink-2); text-align: center; line-height: 1.6; }
-footer a { color: inherit; }
-.panel:has(> .firma) { position: relative; padding-bottom: 30px; }
-.firma { position: absolute; right: 16px; bottom: 9px; font-size: 11px; color: var(--ink-2); letter-spacing: .02em; pointer-events: none; }
-.disc { margin: 4px auto 0; text-align: center; font-size: 12px; color: var(--ink-2); font-style: italic; max-width: 110ch; }
-footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--grid); font-style: italic; }
-.err { color: var(--up); }
-.live { font-size: 12px; font-weight: 600; margin-left: 8px; color: var(--ink-2); white-space: nowrap; }
-.live.on { color: var(--down); }
-.live.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; animation: lat 1.6s ease-in-out infinite; }
-@keyframes lat { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .live.on::before { animation: none; } }
-.rango-panel { margin: 4px 0 10px; }
-.toggles { align-items: center; gap: 6px; margin-bottom: 8px; }
-.toggles .lbl { font-size: 12.5px; color: var(--ink-2); margin-right: 2px; }
-.toggles button { font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
-.toggles button i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-.toggles button[aria-pressed="false"] { color: var(--ink-2); opacity: .55; text-decoration: line-through; }
-.toggles button[aria-pressed="false"] i { background: var(--axis) !important; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.2px}
+  h1 small{color:var(--mut);font-weight:400;margin-left:10px;font-size:13px}
+  .estado{display:flex;gap:18px;align-items:center;color:var(--mut);font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-weight:600;font-size:12px;letter-spacing:.4px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:pulso 1.8s infinite}
+  .pill.sim .dot{background:var(--acc);animation:none}
+  .pill.off .dot{background:var(--down);animation:none}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+  #avisos{padding:0 28px}
+  .aviso{margin-top:14px;padding:9px 14px;border-radius:8px;background:rgba(214,168,75,.09);border:1px solid rgba(214,168,75,.35);color:#e9cf98;font-size:13px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:22px 28px 30px}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  .cab{display:flex;justify-content:space-between;align-items:baseline}
+  .nombre{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+  .metodo{font-size:12px;color:var(--mut)}
+  .valor{display:inline-block;padding:0 8px;margin-left:-8px;font-size:44px;font-weight:650;letter-spacing:-.5px;margin:8px 0 2px;border-radius:6px;transition:background .8s}
+  .valor.flash-up{background:rgba(47,191,113,.16);transition:none}
+  .valor.flash-down{background:rgba(240,82,79,.16);transition:none}
+  .var{font-size:17px;font-weight:600}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mut)}
+  .stats{display:flex;gap:26px;margin-top:12px;color:var(--mut);font-size:12.5px}
+  .stats b{color:var(--txt);font-weight:600;margin-left:6px}
+  svg.chart{display:block;width:100%;height:210px;margin-top:14px}
+  .chart text{fill:var(--mut);font-size:11px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.8px;text-align:right;padding:0 8px 10px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:7px 8px;text-align:right;border-bottom:1px solid rgba(38,47,59,.6)}
+  tr:last-child td{border-bottom:0}
+  td.tk{font-weight:600}
+  .barra{display:inline-block;height:6px;border-radius:3px;vertical-align:middle;margin-left:8px}
+  .aporte{display:flex;justify-content:flex-end;align-items:center}
+  .aporte .track{width:70px;display:flex}
+  .tit-tabla{display:flex;justify-content:space-between;margin-bottom:12px}
+  .tit-tabla span{font-size:13px;font-weight:600}
+  .tit-tabla small{color:var(--mut);font-size:12px}
+  .hist{margin:0 28px 24px}
+  .hist .cab{align-items:center;flex-wrap:wrap;gap:12px}
+  .ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ctrl button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);font:600 12px system-ui;padding:5px 10px;border-radius:7px;cursor:pointer}
+  .ctrl button.on{color:var(--txt);border-color:#3a4656;background:#222b36}
+  .cinta-top{display:flex;align-items:center;gap:14px;margin:18px 28px 0;padding:8px 0 8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .cinta-tit{display:inline-flex;align-items:center;gap:8px;min-width:150px;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;font-weight:700;white-space:nowrap}
+  .cinta-top .cinta{flex:1;min-width:0}
+  .cinta-int{margin-top:8px}
+  .mico{display:inline-flex;align-items:center;align-self:center;margin-right:-2px;height:19px}
+  .mico svg{width:19px;height:19px;display:block}
+  .mico svg[viewBox="0 0 18 12"]{width:21px;height:14px;border-radius:2px}
+  .cinta-tit .ico{height:16px;width:auto;flex:none;border-radius:2px}
+  .ctx{display:flex;flex-direction:column;gap:3px}
+  .cest{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;letter-spacing:.2px;text-transform:none;color:var(--mut)}
+  .cdot{width:7px;height:7px;border-radius:50%;background:var(--mut);flex:none}
+  .cest.ab .cdot{background:var(--up)} .cest.ce .cdot{background:var(--down)} .cest.pr .cdot{background:var(--acc)}
+  .cest.ce .ctxt{color:#e58b89}
+  .cdem{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:0 5px;border-radius:4px;background:#ffffff0d;color:var(--mut);font-size:10px}
+  .cdem svg{width:10px;height:10px}
+  .it{cursor:default}
+  .ctip{position:fixed;z-index:50;pointer-events:none;width:244px;background:#0d1117f2;border:1px solid #3a4656;border-radius:10px;padding:10px 12px 8px;box-shadow:0 8px 24px #0008;font-variant-numeric:tabular-nums;display:none}
+  .ctip .tc{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ctip b{font-size:13px;letter-spacing:.3px}
+  .ctip .tp{font-size:13px;font-weight:600}
+  .ctip svg{display:block;width:100%;height:72px;margin:6px 0 2px}
+  .ctip .th{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+  .comp{padding:0}
+  .comp summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:16px 22px;user-select:none}
+  .comp summary::-webkit-details-marker{display:none}
+  .comp summary span:first-child{font-size:13px;font-weight:600}
+  .comp summary small{color:var(--mut);font-size:12px;flex:1}
+  .comp .flecha{color:var(--mut);transition:transform .2s}
+  .comp details[open] .flecha{transform:rotate(180deg)}
+  .comp summary:hover .flecha,.comp summary:hover span:first-child{color:var(--acc)}
+  .comp table{margin:0 22px 6px;width:calc(100% - 44px)}
+  .comp .nota{padding:0 22px 16px}
+  .cinta{overflow:hidden;position:relative;padding:6px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+  .pista{display:inline-flex;white-space:nowrap;animation:correr 60s linear infinite;will-change:transform}
+  .cinta:hover .pista{animation-play-state:paused}
+  @keyframes correr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .it{display:inline-flex;align-items:baseline;gap:8px;padding:6px 14px;margin-right:14px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:14px;transition:background 1.2s}
+  .it b{font-weight:700;letter-spacing:.3px}
+  .it .px{color:var(--txt)}
+  .it .vr{font-weight:600;font-size:13px}
+  .it.fl-up{background:rgba(47,191,113,.22);transition:none}
+  .it.fl-down{background:rgba(240,82,79,.22);transition:none}
+  @media (prefers-reduced-motion: reduce){ .pista{animation:none;flex-wrap:wrap;white-space:normal} }
+  .usd{font-size:13.5px;color:var(--mut);margin-top:6px}
+  .usd b{color:var(--txt);font-weight:600}
+  .chtop{display:flex;justify-content:flex-end;margin-top:10px;margin-bottom:-6px}
+  .ctrl.mini button{padding:3px 9px;font-size:11px}
+  .ctrl .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+  .hstats{display:flex;gap:26px;margin:12px 0 4px;color:var(--mut);font-size:12.5px;flex-wrap:wrap}
+  .hstats b{color:var(--txt);font-weight:600;margin-left:6px}
+  .hwrap{position:relative}
+  .hzoom{position:absolute;top:14px;left:14px;display:flex;gap:4px;opacity:.55;transition:opacity .2s}
+  .hwrap:hover .hzoom{opacity:1}
+  .hzoom button{width:28px;height:26px;border-radius:6px;border:1px solid var(--line);background:#151b23e6;color:var(--txt);font:600 15px system-ui;line-height:1;cursor:pointer;padding:0}
+  .hzoom button:hover{border-color:#3a4656;background:#222b36}
+  svg.hnav{display:block;width:100%;height:58px;margin-top:2px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+  .hnav text{fill:var(--mut);font-size:10.5px}
+  svg.hchart{display:block;width:100%;height:340px;margin-top:8px;touch-action:pan-y}
+  .hayuda{position:absolute;left:10px;bottom:-2px;font-size:11px;color:var(--mut);pointer-events:none}
+  .hwrap{padding-bottom:16px;user-select:none;-webkit-user-select:none}
+  .hchart text{fill:var(--mut);font-size:11px}
+  .tip{position:absolute;pointer-events:none;background:#0d1117ee;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;display:none}
+  .tip b{display:block;font-size:14px}
+  .tip{line-height:1.5;z-index:5}
+  .ley{display:flex;gap:18px;color:var(--mut);font-size:12px;margin-top:6px;flex-wrap:wrap}
+  .ley i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .noticias{margin:0 28px 24px}
+  .nfil{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 6px}
+  .nfil button{padding:3px 8px;font-size:11px}
+  .nlista{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4656 transparent}
+  .nlista::-webkit-scrollbar{width:8px} .nlista::-webkit-scrollbar-thumb{background:#3a4656;border-radius:4px}
+  .nlwrap{position:relative}
+  .nlwrap.mas::after{content:"";position:absolute;left:0;right:8px;bottom:0;height:34px;pointer-events:none;background:linear-gradient(transparent,var(--panel))}
+  .ncuenta{font-size:11.5px;color:var(--mut);margin-top:8px}
+  .nitem{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:baseline;padding:10px 4px;border-bottom:1px solid rgba(38,47,59,.6);color:var(--txt);text-decoration:none}
+  .nitem:last-child{border-bottom:0}
+  .nitem:hover .ntit{color:var(--acc)}
+  .ntk{font-size:11.5px;font-weight:700;letter-spacing:.4px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:2px 0;text-align:center}
+  .ntit{font-size:14px;line-height:1.35}
+  .ntit .rec{font-size:10px;font-weight:700;color:#0b1220;background:var(--acc);border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+  .nfil button.rec{border-color:#d6a84b88;color:var(--acc)}
+  .nfil button.div{border-color:#2fbf7188;color:#5fd395}
+  .nfil button.bal{border-color:#5b8def88;color:#8fb0f5}
+  .nfil button.div.on{background:#2fbf71;color:#0b1220} .nfil button.bal.on{background:#5b8def;color:#0b1220}
+  .ntit .rec.div{background:#2fbf71} .ntit .rec.bal{background:#5b8def}
+  .nfil button.rec.on{background:var(--acc);color:#0b1220}
+  .ntit .pdf{font-size:10px;font-weight:700;color:var(--acc);border:1px solid #d6a84b55;border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:1px}
+  .nmeta{font-size:12px;color:var(--mut);white-space:nowrap;text-align:right}
+  .nvacio{color:var(--mut);font-size:13px;padding:14px 4px}
+  @media (max-width:900px){ .noticias{margin:0 16px 18px} .nitem{grid-template-columns:54px 1fr} .nmeta{grid-column:2;text-align:left} }
+  footer{color:var(--mut);font-size:12px;padding:0 28px 26px;line-height:1.6}
+  footer b{color:var(--txt);font-weight:600}
+  .nota{color:var(--mut);font-size:12px;margin-top:10px}
+  @media (max-width:900px){
+    main{grid-template-columns:1fr;padding:16px}
+    header{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+    #avisos,footer{padding-left:16px;padding-right:16px}
+    .cinta-top{margin:14px 16px 0}
+    .cinta-tit{min-width:0}
+    .cinta-tit .cn,.cinta-tit .ctxt{display:none}
+    .hist{margin:0 16px 18px}
+    svg.hchart{height:260px}
+    .valor{font-size:36px}
+    td,th{padding-left:5px;padding-right:5px}
+    .aporte .track{display:none}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1><svg viewBox="0 0 18 12" role="img" aria-label="Bandera argentina"><rect width="18" height="12" fill="#74ACDF"/><rect y="4" width="18" height="4" fill="#fff"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg>DÓLAR MEP, CABLE Y CANJE <span aria-hidden="true">💵</span></h1>
-    <p class="disc">La información es de carácter informativo y no constituye una recomendación de inversión. · Autor: @brandoniagustin</p>
-    <p class="lead">Con AL30 y GD30 en BYMA: cierre de cada rueda y evolución del día cada 2 minutos. <span id="ultimo"></span></p>
-  </header>
-
-  <div class="controls">
-    <div class="seg" id="bono" role="group" aria-label="Bono">
-      <span class="lbl">Bono</span>
-      <button data-v="al30" aria-pressed="true">AL30</button>
-      <button data-v="gd30" aria-pressed="false">GD30</button>
+<header>
+  <h1>Merval&amp;Rofex20<small>calculados con el último precio de cada especie</small></h1>
+  <div class="estado">
+    <span id="pill" class="pill sim"><span class="dot"></span><span id="pilltxt">CARGANDO</span></span>
+    <span>Datos al <b id="tick" class="num">–</b></span>
+  </div>
+</header>
+<div id="avisos"></div>
+<div class="cinta-top"><span class="cinta-tit"><svg class="ico" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="2.5" fill="#fff"/><rect width="30" height="6.67" rx="2.5" fill="#74acdf"/><rect y="13.33" width="30" height="6.67" rx="2.5" fill="#74acdf"/><rect y="4" width="30" height="2.67" fill="#74acdf"/><rect y="13.33" width="30" height="2.67" fill="#74acdf"/><g fill="#f6b40e"><circle cx="15" cy="10" r="2.1"/><g stroke="#f6b40e" stroke-width=".8" stroke-linecap="round"><path d="M15 6.6v1M15 12.4v1M11.6 10h1M17.4 10h1M12.6 7.6l.7.7M16.7 11.7l.7.7M12.6 12.4l.7-.7M16.7 8.3l.7-.7"/></g></g></svg><span class="ctx"><span class="cn">MSCI Merval</span><small class="cest" id="est-merval"><i class="cdot"></i><span class="ctxt"></span></small></span></span><div class="cinta"><div class="pista" id="pista-merval"></div></div></div>
+<div class="cinta-top cinta-int" id="cinta-adr" style="display:none" title="ADRs argentinos en Nueva York, en US$"><span class="cinta-tit"><svg class="ico" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="2.5" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="12" height="10.77" fill="#3c3b6e"/><circle cx="1.8" cy="2" r=".55" fill="#fff"/><circle cx="4.4" cy="2" r=".55" fill="#fff"/><circle cx="7" cy="2" r=".55" fill="#fff"/><circle cx="9.6" cy="2" r=".55" fill="#fff"/><circle cx="3.1" cy="4.2" r=".55" fill="#fff"/><circle cx="5.7" cy="4.2" r=".55" fill="#fff"/><circle cx="8.3" cy="4.2" r=".55" fill="#fff"/><circle cx="1.8" cy="6.4" r=".55" fill="#fff"/><circle cx="4.4" cy="6.4" r=".55" fill="#fff"/><circle cx="7" cy="6.4" r=".55" fill="#fff"/><circle cx="9.6" cy="6.4" r=".55" fill="#fff"/><circle cx="3.1" cy="8.6" r=".55" fill="#fff"/><circle cx="5.7" cy="8.6" r=".55" fill="#fff"/><circle cx="8.3" cy="8.6" r=".55" fill="#fff"/></svg><span class="ctx"><span class="cn">ADRs</span><small class="cest" id="est-adr"><i class="cdot"></i><span class="ctxt"></span></small></span></span><div class="cinta"><div class="pista" id="pista-adr"></div></div></div>
+<div class="cinta-top cinta-int" id="cinta-int" style="display:none"><span class="cinta-tit"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="4" fill="#1f6feb"/><path d="M4 14.5l4-4.5 3 2.5 5-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6.5h3v3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ctx"><span class="cn">Índices</span><small class="cest" id="est-int"><i class="cdot"></i><span class="ctxt"></span></small></span></span><div class="cinta"><div class="pista" id="pista-int"></div></div></div>
+<div class="cinta-top cinta-int" id="cinta-mat" style="display:none" title="Futuros, primer vencimiento. Soja, maíz y trigo en US$ por tonelada"><span class="cinta-tit"><svg class="ico" viewBox="2.4 5.4 17.2 12.2" aria-hidden="true"><path d="M3 17l2.2-5h5.6l2.2 5z" fill="#e2a72e" stroke="#9a6b10" stroke-width=".8" stroke-linejoin="round"/><path d="M9 17l2.2-5h5.6L19 17z" fill="#f2c14e" stroke="#9a6b10" stroke-width=".8" stroke-linejoin="round"/><path d="M6 11l2.2-5h5.6L16 11z" fill="#f7d070" stroke="#9a6b10" stroke-width=".8" stroke-linejoin="round"/></svg><span class="ctx"><span class="cn">Materias primas</span><small class="cest" id="est-mat"><i class="cdot"></i><span class="ctxt"></span></small></span></span><div class="cinta"><div class="pista" id="pista-mat"></div></div></div>
+<div class="cinta-top cinta-int" id="cinta-24h" style="display:none"><span class="cinta-tit"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f7a600"/><circle cx="10" cy="10" r="7" fill="none" stroke="#ffd36b" stroke-width="1"/><text x="10" y="14.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" fill="#1a1205">₿</text></svg><span class="ctx"><span class="cn">Cripto</span><small class="cest" id="est-24h"><i class="cdot"></i><span class="ctxt"></span></small></span></span><div class="cinta"><div class="pista" id="pista-24h"></div></div></div>
+<main id="main"></main>
+<section class="card hist">
+  <div class="cab">
+    <span class="nombre" id="htit">Histórico</span>
+    <div class="ctrl" id="hctrl">
+      <button data-mo="ARS" class="on">$</button><button data-mo="USD">US$</button>
+      <span class="sep"></span>
+      <button data-i="merval" class="on">MSCI Merval</button><button data-i="rofex20">Rofex 20</button>
+      <span class="sep"></span>
+      <button data-t="linea">Línea</button><button data-t="velas" class="on">Velas</button>
+      <span class="sep"></span>
+      <button data-p="A" title="Automático según el rango">Auto</button><button data-p="D" class="on">D</button><button data-p="S">S</button><button data-p="M">M</button>
+      <span class="sep"></span>
+      <button data-r="1M">1M</button><button data-r="6M">6M</button><button data-r="1A" class="on">1A</button>
+      <button data-r="3A">3A</button><button data-r="5A">5A</button><button data-r="TODO">Todo</button>
+      <span class="sep"></span><button id="hlog" class="on">Escala log</button>
     </div>
   </div>
-
-  <section class="cards" id="cards">
-    <div class="card card--doble">
-      <div class="dual">
-        <div class="mitad"><div class="k"><i style="background:var(--mep)"></i>Dólar MEP</div><div class="v" id="c-mep">—</div><div class="d" id="d-mep">&nbsp;</div><div class="d" id="y-mep">&nbsp;</div><div class="d" id="b-mep">&nbsp;</div></div>
-        <div class="puente"><div class="pill"><span class="pk"><i style="background:var(--canje)"></i>Canje</span><b id="c-canje">—</b><span class="d" id="d-canje">&nbsp;</span><span class="d" id="y-canje">&nbsp;</span></div></div>
-        <div class="mitad"><div class="k"><i style="background:var(--ccl)"></i>Dólar cable (CCL)</div><div class="v" id="c-ccl">—</div><div class="d" id="d-ccl">&nbsp;</div><div class="d" id="y-ccl">&nbsp;</div><div class="d" id="b-ccl">&nbsp;</div></div>
-      </div>
-    </div>
-    <div class="card"><div class="k"><i style="background:var(--may)"></i>Dólar oficial (A3)</div><div class="mkt" id="e-may"></div><div class="v" id="c-may">—</div><div class="d" id="d-may">&nbsp;</div><div class="d" id="y-may">&nbsp;</div></div>
-    <div class="card"><div class="k"><i style="background:var(--bna)"></i>Dólar BNA (billete)</div><table class="bna" id="t-bna"></table><div class="d" id="k-bna">&nbsp;</div><div class="d" id="d-bna">&nbsp;</div><div class="d" id="y-bna">&nbsp;</div><div class="d" id="b-bna">&nbsp;</div></div>
-  </section>
-
-  <section class="panel" id="p-hoy">
-    <h2>Hoy, cada 2 minutos<span class="live" id="hoy-estado"></span></h2>
-    <p class="sub" id="hoy-sub">Último operado a 24 hs, con unos 20 minutos de demora (Open BYMA Data). Se actualiza solo mientras tenés la página abierta. Canje en el eje derecho.</p>
-    <div class="legend toggles" id="ver-hoy" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="may" aria-pressed="true"><i style="background:var(--may)"></i>Oficial (A3)</button><button data-k="bna" aria-pressed="true"><i style="background:var(--bna)"></i>BNA billete</button></div>
-    <div class="chart" id="ch-hoy"></div>
-    <div class="firma">Agustín Brandoni · @brandoniagustin</div>
-  </section>
-
-  <section class="panel" id="p-precios">
-    <h2>MEP, cable y canje</h2>
-    <p class="sub">Cierre de cada rueda. MEP, cable, oficial A3 y BNA en pesos por dólar (eje izquierdo); canje en % (eje derecho). Tocá cada serie para mostrarla u ocultarla.</p>
-    <div class="seg rango-panel" id="rango" role="group" aria-label="Período">
-      <span class="lbl">Período</span>
-      <button data-v="1M" aria-pressed="false">1M</button>
-      <button data-v="3M" aria-pressed="false">3M</button>
-      <button data-v="6M" aria-pressed="true">6M</button>
-      <button data-v="1A" aria-pressed="false">1A</button>
-      <button data-v="YTD" aria-pressed="false">Este año</button>
-      <button data-v="ALL" aria-pressed="false">Desde 2025</button>
-    </div>
-    <div class="legend toggles" id="ver-hist" role="group" aria-label="Series a mostrar"><span class="lbl">Mostrar</span><button data-k="mep" aria-pressed="true"><i style="background:var(--mep)"></i>MEP</button><button data-k="ccl" aria-pressed="true"><i style="background:var(--ccl)"></i>Cable (CCL)</button><button data-k="canje" aria-pressed="true"><i style="background:var(--canje)"></i>Canje</button><button data-k="may" aria-pressed="true"><i style="background:var(--may)"></i>Oficial (A3)</button><button data-k="bna" aria-pressed="true"><i style="background:var(--bna)"></i>BNA billete</button></div>
-    <div class="chart" id="ch-precios"></div>
-    <div class="firma">Agustín Brandoni · @brandoniagustin</div>
-  </section>
-
-  <section class="panel" id="p-tabla">
-    <details>
-      <summary>Últimas ruedas</summary>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Fecha</th><th>Bono en $</th><th>Bono D</th><th>Bono C</th><th>MEP</th><th>Cable</th><th>Canje</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-      <p class="note">Precios cada 100 VN. Un guion indica que ese día no hubo precio o se descartó por estar fuera de línea.</p>
-    </details>
-    <div class="firma">Agustín Brandoni · @brandoniagustin</div>
-  </section>
-
-  <footer>
-    <div class="disc-fin">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA, A3 Mercados y BNA.</div>
-    <div>Fuentes: AL30, AL30D, AL30C, GD30, GD30D y GD30C a 24 hs de <a href="https://open.bymadata.com.ar/" rel="noopener">Open BYMA Data</a>; dólar mayorista spot de <a href="https://marketdata.mae.com.ar/forex" rel="noopener">A3 Mercados</a>; dólar billete del <a href="https://www.bna.com.ar/Personas" rel="noopener">Banco Nación</a>.</div>
-    <div>Datos actualizados: <span id="actualizado">—</span>. Se actualiza solo de lunes a viernes después del cierre.</div>
-    <div id="errores" class="err" hidden></div>
-  </footer>
-</div>
+  <div class="hstats num" id="hstats"></div>
+  <div class="hwrap" id="hwrap">
+    <svg class="hchart" id="hchart"></svg>
+    <div class="hzoom" id="hzoom"><button data-z="in" title="Acercar">+</button><button data-z="out" title="Alejar">−</button><button data-z="reset" title="Restablecer (también con doble clic)">↺</button></div>
+    <div class="tip num" id="htip"></div>
+    <div class="hayuda" id="hayuda"></div>
+  </div>
+  <svg class="hnav" id="hnav"></svg>
+  <div class="ley" id="hley"></div>
+</section>
+<section class="card noticias">
+  <div class="cab">
+    <span class="nombre">Noticias de las empresas</span>
+    <div class="ctrl" id="nctrl"><button data-n="hechos" class="on">Hechos relevantes · BYMA</button><button data-n="prensa">Prensa</button></div>
+  </div>
+  <div class="ctrl nfil" id="nfil"></div>
+  <div class="nlwrap" id="nlwrap"><div class="nlista" id="nlista"></div></div>
+  <div class="ncuenta" id="ncuenta"></div>
+  <div class="nota" id="nnota"></div>
+</section>
+<footer>
+  Variación contra el cierre del día anterior. <b>Aporte</b> = puntos de índice que explica cada especie.<br>
+  <b>Cálculo propio</b>, no es el valor oficial de los índices. Rofex 20: cantidades teóricas de la cartera vigente de A3 Mercados.
+  MSCI Merval: ponderaciones de MSCI convertidas en cantidades y calibradas con el cierre oficial.
+  Precios públicos de BYMA con ~20 minutos de demora; se actualiza cada 5 minutos durante la rueda.<br>
+  Histórico Merval: S&amp;P Merval hasta el 16/10/2026 multiplicado por 100.000 / 2.848.945,25 para empalmarlo con el MSCI Merval; datos diarios de Rava Bursátil desde 2013.
+  Histórico Rofex 20: serie oficial de A3 Mercados desde 12/2020. Desde el 07/12/2026, ambos con valores de cálculo propio.
+  Dólares: CCL de GGAL = precio local × 10 / ADR en NASDAQ (histórico diario de Yahoo Finance; en el día, ADR al mismo minuto que el último precio local).
+  Velas: apertura, máximo y mínimo reales desde 2021 (Merval) y desde 12/2026 (Rofex 20); antes, armadas con cierres diarios.<br>
+  Noticias: hechos relevantes publicados por BYMA y titulares de Google News; cada nota pertenece a su medio.<br>
+  Elaborado por <b>@brandoniagustin</b> en base a información pública de BYMA, A3 Mercados y MSCI. No constituye recomendación de inversión.
+</footer>
 
 <script>
-(() => {
-  const state = { bono: 'al30', rango: '6M', filas: [], hoy: null, hoyMsg: '', ver: { hoy: { mep: true, ccl: true, canje: true, may: true, bna: true }, hist: { mep: true, ccl: true, canje: true, may: true, bna: true } } };
-  const fmtP = (v) => v == null ? '—' : '$' + v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmtP0 = (v) => '$' + Math.round(v).toLocaleString('es-AR');
-  const fmtPct = (v, d = 2) => v == null ? '—' : (v * 100).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
-  const fmtN = (v) => v == null ? '—' : v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
-  const fFecha = (s) => s.split('-').reverse().join('/');
-  const parse = d3.utcParse('%Y-%m-%d');
-  const mesCorto = (d) => d.toLocaleDateString('es-AR', { timeZone: 'UTC', month: 'short', year: '2-digit' }).replace('.', '');
-  const diaCorto = (d) => d.toLocaleDateString('es-AR', { timeZone: 'UTC', day: 'numeric', month: 'short' }).replace('.', '');
+const fmt = (n, d=2) => n == null || isNaN(n) ? "–" : n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg = n => (n > 0 ? "+" : "") ;
+const cls = n => n > 0.00001 ? "up" : n < -0.00001 ? "down" : "flat";
+const ultimos = {};
+let ULT = null; const CH = {};
+const usdDia = r => {
+  if (!r.valor_usd) return null;
+  const serie = (r.serie||[]).filter(p=>p[2]).map(p=>[p[0], p[1]/p[2]]);
+  const vals = serie.map(p=>p[1]);
+  const base = r.base_usd || r.valor_usd;
+  return {...r, valor:r.valor_usd, base, var_pts:r.valor_usd-base, var_pct:(r.valor_usd/base-1)*100,
+          serie, maximo: vals.length?Math.max(...vals):r.valor_usd, minimo: vals.length?Math.min(...vals):r.valor_usd};
+};
 
-  function serie() {
-    const b = state.bono;
-    return state.filas.map((f) => {
-      const p = f[b], d = f[b + 'd'], c = f[b + 'c'];
-      const mep = p && d ? p / d : null, ccl = p && c ? p / c : null;
-      return { fecha: f.fecha, t: parse(f.fecha), p, d, c, mep, ccl, canje: mep && ccl ? ccl / mep - 1 : null, may: f.may ?? null, bna: f.bna ?? null,
-        bMep: mep && f.may ? mep / f.may - 1 : null, bCcl: ccl && f.may ? ccl / f.may - 1 : null };
-    }).filter((r) => r.mep != null || r.ccl != null);
+function columna(r){
+  const id = r.clave;
+  let col = document.getElementById("col-"+id);
+  if(!col){
+    col = document.createElement("div"); col.className="col"; col.id="col-"+id;
+    col.innerHTML = `
+      <div class="card">
+        <div class="cab"><span class="nombre">${r.nombre}</span><span class="metodo" id="met-${id}"></span></div>
+        <div class="valor num" id="val-${id}">–</div>
+        <div class="var num" id="var-${id}"></div>
+        <div class="usd num" id="usd-${id}"></div>
+        <div class="stats num" id="st-${id}"></div>
+        <div class="chtop"><span class="ctrl mini" data-id="${id}"><button data-m="ARS" class="on">$</button><button data-m="USD">US$</button></span></div>
+        <svg class="chart" id="ch-${id}" viewBox="0 0 640 210" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="card comp">
+        <details>
+          <summary><span>Composición</span><small id="n-${id}"></small><span class="flecha">▾</span></summary>
+          <table><thead><tr><th>Especie</th><th>Último</th><th>Var %</th><th>Peso</th><th>Aporte (pts)</th></tr></thead>
+          <tbody id="tb-${id}"></tbody></table>
+          <div class="nota" id="nota-${id}"></div>
+        </details>
+      </div>`;
+    document.getElementById("main").appendChild(col);
   }
+  return id;
+}
 
-  function recorte(s) {
-    if (!s.length) return s;
-    const last = s[s.length - 1].t, d = new Date(last);
-    const r = state.rango;
-    if (r === 'ALL') return s;
-    if (r === 'YTD') d.setUTCMonth(0, 1);
-    else d.setUTCMonth(d.getUTCMonth() - { '1M': 1, '3M': 3, '6M': 6, '1A': 12 }[r]);
-    return s.filter((x) => x.t >= d);
+const CINTA = {};
+// estado de cada mercado y demora de cada cinta
+let FECHA_DATOS = null; const ACT = {};
+const hhmm = iso => iso ? new Date(iso).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"America/Argentina/Buenos_Aires"}) : null;
+function enZona(tz){  // día de la semana (0=dom) y minutos desde las 00:00 en esa zona
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const dia = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday);
+  return {dia, min: (+p.hour%24)*60 + (+p.minute), fecha:`${p.year}-${p.month}-${p.day}`};
+}
+const RELOJ = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.2V6l1.9 1.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+function ponerEstado(id, tipo, txt, tip, demora){
+  const el = document.getElementById("est-"+id); if(!el) return;
+  el.className = "cest " + tipo;
+  el.querySelector(".ctxt").innerHTML = txt + (demora ? ` <span class="cdem">${RELOJ}${demora}′</span>` : "");
+  el.title = tip || txt;
+}
+function estadoCintas(){
+  const act = k => ACT[k] ? ` · ${ACT[k]}` : "";
+  // BYMA: lunes a viernes de 10:30 a 18 (hora argentina)
+  const ar = enZona("America/Argentina/Buenos_Aires"), hoyDatos = FECHA_DATOS === ar.fecha;
+  const tipM = "BYMA: datos públicos con ~20 min de demora; el bot los toma cada 10 min (último dato a la hora indicada)";
+  const mAb = ar.dia>=1 && ar.dia<=5 && ar.min>=10*60+30 && ar.min<18*60 && (hoyDatos || ar.min < 11*60+10);
+  const ult = k => ACT[k] ? ` Último dato: ${ACT[k]}.` : "";
+  ponerEstado("merval", mAb?"ab":"ce", mAb?"Abierto":"Cerrado", "BYMA: datos públicos con ~20 min de demora, que el bot toma cada 10 min."+ult("merval"), mAb?20:null);
+  // Nueva York: lunes a viernes de 9:30 a 16 (hora de NY); no contempla feriados de EE.UU.
+  const ny = enZona("America/New_York"), nyAb = ny.dia>=1 && ny.dia<=5 && ny.min>=570 && ny.min<960;
+  const tipY = "Yahoo Finance, que el bot toma cada 10 min en días hábiles de 10:05 a 18:30.";
+  ponerEstado("adr", nyAb?"ab":"ce", nyAb?"Abierto":"Cerrado", tipY+" Demora total ~10-20 min."+ult("adr"), nyAb?10:null);
+  ponerEstado("int", nyAb?"ab":"ce", nyAb?"Abierto":"Cerrado", tipY+" VIX y Bovespa tienen 15 min de demora en origen: total ~15-25 min."+ult("int"), nyAb?15:null);
+  // futuros CME: de domingo 18 h a viernes 17 h (hora de NY), con pausa diaria de 17 a 18
+  const futAb = !(ny.dia===6 || (ny.dia===5 && ny.min>=1020) || (ny.dia===0 && ny.min<1080)) && !(ny.min>=1020 && ny.min<1080);
+  ponerEstado("mat", futAb?"ab":"ce", futAb?"Abierto":"Cerrado", tipY+" Futuros con hasta 15 min de demora en origen: total ~15-25 min. Los granos tienen horario propio."+ult("mat"), futAb?15:null);
+  ponerEstado("24h","ab","En vivo", "Binance, en vivo las 24 horas: se actualiza cada 30 segundos.");
+}
+setInterval(estadoCintas, 60000);
+
+// gráfico intradiario al pasar el mouse por una cinta
+let INTRA = null, MERV_SERIE = null;
+async function cargarIntra(){
+  try{ INTRA = await fetch("data/intradia.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+}
+cargarIntra(); setInterval(cargarIntra, 300000);
+const SIM_CRIPTO = {}; const KL = {};
+async function intraCripto(nombre){
+  const sym = SIM_CRIPTO[nombre]; if(!sym) return null;
+  const k = KL[sym]; if (k && Date.now()-k.t < 60000) return k.s;
+  for (const base of ["https://data-api.binance.vision","https://api.binance.com"]) {
+    try{
+      const d = await fetch(`${base}/api/v3/klines?symbol=${sym}&interval=30m&limit=48`).then(r=>r.ok?r.json():null);
+      if(!Array.isArray(d) || d.length<2) continue;
+      const s = {v:d.map(x=>+x[4]), t0:d[0][0]/1000, t1:d[d.length-1][6]/1000, prev:+d[0][1], h24:true};
+      KL[sym] = {t:Date.now(), s}; return s;
+    }catch(e){}
   }
-
-  // ---- Intradiario ----
-  const hoyBA = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
-  const horaBA = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-
-  const APERTURA = '10:30';
-  function serieHoy() {
-    const h = state.hoy;
-    if (!h || !Array.isArray(h.puntos)) return [];
-    const b = state.bono;
-    // Cada punto va en la hora en que se operó (la que informa BYMA). Si BYMA no la informa, va en la hora de la toma.
-    // Se descartan los precios operados antes de la apertura (son de la rueda anterior) y las tomas repetidas sin operaciones nuevas.
-    const porHora = new Map();
-    h.puntos.forEach((pt) => {
-      const m = /(\d{1,2}):(\d{2})/.exec(pt.hora || '');
-      const op = m ? m[1].padStart(2, '0') + ':' + m[2] : null;
-      if (op && (op < APERTURA || op > pt.t)) return;  // antes de la apertura o posterior a la toma: es de la rueda anterior
-      const hhmm = op || pt.t, [hh, mm] = hhmm.split(':').map(Number);
-      const p = pt[b], d = pt[b + 'd'], c = pt[b + 'c'];
-      porHora.set(hhmm, { fecha: h.fecha, hhmm, toma: pt.t, operado: !!op, t: new Date(Date.UTC(2000, 0, 1, hh, mm)), p, d, c,
-        mep: p && d ? p / d : null, ccl: p && c ? p / c : null });
-    });
-    const rows = [...porHora.values()].sort((a, b2) => a.t - b2.t);
-    // descarta operaciones sueltas fuera de línea (más de 4% contra la mediana de ±5 tomas)
-    ['mep', 'ccl'].forEach((k) => {
-      const idx = rows.map((r, i) => (r[k] != null ? i : -1)).filter((i) => i >= 0);
-      const vals = idx.map((i) => rows[i][k]);
-      const malos = idx.filter((i, n) => {
-        const ini = Math.max(0, n - 5), vec = vals.slice(ini, n + 6).filter((_, j) => j !== n - ini);
-        return vec.length >= 4 && Math.abs(vals[n] / d3.median(vec) - 1) > 0.04;
+  return null;
+}
+function svgIntra(s){
+  const W=220,H=72,p=4, vals=s.prev!=null ? [...s.v, s.prev] : s.v;
+  const mn=Math.min(...vals), mx=Math.max(...vals), r=(mx-mn)||1, Y=y=>p+(H-2*p)*(1-(y-mn)/r);
+  const d=s.v.map((y,i)=>(i?"L":"M")+(i/(s.v.length-1)*W).toFixed(1)+" "+Y(y).toFixed(1)).join("");
+  const ref = s.prev!=null ? s.prev : s.v[0], col = s.v[s.v.length-1]>=ref ? "var(--up)" : "var(--down)";
+  const base = s.prev!=null ? `<line x1="0" x2="${W}" y1="${Y(s.prev).toFixed(1)}" y2="${Y(s.prev).toFixed(1)}" stroke="#8b97a6" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${base}<path d="${d}L${W} ${H}L0 ${H}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const hTip = t => new Date(t*1000).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"America/Argentina/Buenos_Aires"});
+const dTip = t => new Date(t*1000).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",timeZone:"America/Argentina/Buenos_Aires"});
+let tipAct = null;
+async function mostrarTip(it, x, y){
+  const pista = it.closest(".pista"); if(!pista) return;
+  const cinta = pista.id.replace("pista-",""), clave = it.dataset.t;
+  tipAct = it;
+  const s = cinta==="24h" ? await intraCripto(clave) : (cinta==="int" && clave==="Merval" ? MERV_SERIE : INTRA && INTRA[cinta] && (INTRA[cinta][clave] || INTRA[cinta][Object.keys(CORTO_MAT).find(k=>CORTO_MAT[k]===clave)]));
+  if (tipAct !== it) return;
+  const tip = document.getElementById("ctip");
+  if(!s || !s.v || s.v.length<2){ tip.style.display="none"; return; }
+  const px = it.querySelector(".px")?.textContent || "", vr = it.querySelector(".vr");
+  const hoyAR = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",timeZone:"America/Argentina/Buenos_Aires"});
+  const rueda = s.h24 ? "24 h · - - hace 24 h" : (dTip(s.t1)===hoyAR ? "hoy" : "rueda "+dTip(s.t1)) + (s.prev!=null ? " · - - cierre ant." : "");
+  tip.innerHTML = `<div class="tc"><b>${esc(clave)}</b><span class="tp">${px} ${vr?`<span class="${vr.className.replace("vr ","")}">${vr.textContent}</span>`:""}</span></div>
+    ${svgIntra(s)}<div class="th"><span>${hTip(s.t0)}</span><span>${rueda}</span><span>${hTip(s.t1)}</span></div>`;
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth-w-8, x - w/2)) + "px";
+  tip.style.top = (y + 18 + h > innerHeight ? y - h - 14 : y + 18) + "px";
+}
+function ocultarTip(){ tipAct = null; document.getElementById("ctip").style.display = "none"; }
+document.addEventListener("pointerover", e=>{ const it = e.target.closest(".pista .it"); if(it && it!==tipAct) mostrarTip(it, e.clientX, e.clientY); });
+document.addEventListener("pointerout", e=>{ const it = e.target.closest(".pista .it"); if(it && !it.contains(e.relatedTarget)) ocultarTip(); });
+document.addEventListener("scroll", ocultarTip, {passive:true});
+function itemCinta(c){
+  const ico = c.ico ? `<span class="mico">${c.ico}</span>` : "";
+  if (c.var_pct==null) return `${ico}<b>${c.ticker}</b><span class="px">${fmt(c.ultimo, c.dec??2)}</span>`;
+  const dir = c.var_pct>0.00001 ? "▲" : c.var_pct<-0.00001 ? "▼" : "■";
+  return `${ico}<b>${c.ticker}</b><span class="px">${fmt(c.ultimo, c.dec??2)}</span><span class="vr ${cls(c.var_pct)}">${dir} ${fmt(Math.abs(c.var_pct))}%</span>`;
+}
+function cinta(id, comps){
+  const pista = document.getElementById("pista-"+id);
+  const orden = [...comps].sort((a,b)=>b.peso_pct-a.peso_pct);
+  const clave = orden.map(c=>c.ticker).join(",");
+  const prev = CINTA[id] || {};
+  if (prev.clave !== clave) {
+    // se arma una sola vez (dos copias seguidas para que el giro no tenga cortes)
+    const html = orden.map(c=>`<span class="it" data-t="${c.ticker}">${itemCinta(c)}</span>`).join("");
+    pista.innerHTML = html + html;
+    const pxSeg = 45;
+    requestAnimationFrame(()=>{ pista.style.animationDuration = (pista.scrollWidth/2/pxSeg).toFixed(1)+"s"; });
+    CINTA[id] = {clave, px:{}};
+  } else {
+    for (const c of orden) {
+      const antes = prev.px[c.ticker];
+      pista.querySelectorAll(`.it[data-t="${c.ticker}"]`).forEach(el=>{
+        el.innerHTML = itemCinta(c);
+        if (antes != null && antes !== c.ultimo) {
+          el.classList.remove("fl-up","fl-down"); void el.offsetWidth;
+          el.classList.add(c.ultimo>antes ? "fl-up" : "fl-down");
+        }
       });
-      malos.forEach((i) => { rows[i][k] = null; });
-    });
-    rows.forEach((r) => { r.canje = r.mep && r.ccl ? r.ccl / r.mep - 1 : null; });
-    // Oficial (mayorista A3, sin demora): a cada punto le corresponde el mayorista tomado a esa misma hora,
-    // para comparar precios del mismo momento aunque BYMA venga con demora.
-    const mays = h.puntos.filter((pt) => pt.may).map((pt) => ({ t: pt.t, v: pt.may })).sort((a, b2) => (a.t < b2.t ? -1 : 1));
-    rows.forEach((r) => {
-      let v = null;
-      for (const m of mays) { if (m.t <= r.hhmm) v = m.v; else break; }
-      if (v == null && mays.length && mays[0].t <= r.toma) v = mays[0].v;
-      r.may = v;
-      r.bMep = r.mep && v ? r.mep / v - 1 : null;
-      r.bCcl = r.ccl && v ? r.ccl / v - 1 : null;
-    });
-    // BNA billete (venta): el valor de la pizarra vigente a la hora de cada punto
-    const bnas = h.puntos.filter((pt) => pt.bna).map((pt) => ({ t: pt.t, v: pt.bna })).sort((a, b2) => (a.t < b2.t ? -1 : 1));
-    rows.forEach((r) => {
-      let v = null;
-      for (const m of bnas) { if (m.t <= r.hhmm) v = m.v; else break; }
-      if (v == null && bnas.length && bnas[0].t <= r.toma) v = bnas[0].v;
-      r.bna = v;
-    });
-    return rows.filter((r) => r.mep != null || r.ccl != null);
-  }
-
-  function estadoHoy(sh) {
-    const el = document.getElementById('hoy-estado'), h = state.hoy;
-    el.className = 'live';
-    if (!h || !sh.length) { el.textContent = state.hoyMsg; return; }
-    const ult = sh.reduce((a, r) => (r.toma > a ? r.toma : a), '');
-    if (h.fecha === hoyBA()) {
-      const [a, b] = ult.split(':').map(Number), [c, d] = horaBA().split(':').map(Number);
-      const vivo = (c * 60 + d) - (a * 60 + b) <= 10 && (c * 60 + d) <= 17 * 60 + 25;
-      el.textContent = vivo ? 'En vivo · última toma ' + ult : 'Rueda terminada · última toma ' + ult;
-      if (vivo) el.className = 'live on';
-    } else {
-      el.textContent = 'Última rueda: ' + fFecha(h.fecha);
     }
   }
+  for (const c of orden) CINTA[id].px[c.ticker] = c.ultimo;
+}
 
-  const TIP = [
-    { k: 'mep', label: 'MEP', color: 'var(--mep)', fmt: fmtP },
-    { k: 'ccl', label: 'Cable', color: 'var(--ccl)', fmt: fmtP },
-    { k: 'canje', label: 'Canje', color: 'var(--canje)', fmt: fmtPct },
-    { k: 'may', label: 'Oficial (A3)', color: 'var(--may)', fmt: fmtP },
-    { k: 'bna', label: 'BNA billete', color: 'var(--bna)', fmt: fmtP },
-    { k: 'bMep', label: 'Brecha MEP', fmt: fmtPct, brecha: true },
-    { k: 'bCcl', label: 'Brecha cable', fmt: fmtPct, brecha: true }
-  ];
-  // Dibuja MEP y cable en el eje izquierdo y el canje en el derecho, según lo que esté seleccionado.
-  // Si solo queda el canje, va solo con su escala a la izquierda.
-  function grafico(el, data, ver, base) {
-    const pct = { fmtAxis: (d) => fmtPct(d, 1), fmtLab: (d) => fmtPct(d, 1) };
-    const NOMBRE = { mep: 'MEP', ccl: 'CCL', canje: 'Canje', may: 'Oficial', bna: 'BNA' };
-    const prim = [['mep', 'var(--mep)'], ['ccl', 'var(--ccl)'], ['may', 'var(--may)'], ['bna', 'var(--bna)']].filter(([k]) => ver[k]).map(([k, color]) => ({ k, color, nombre: NOMBRE[k] }));
-    const tip = TIP.filter((r) => ver[r.k] || (r.brecha && 'may' in ver));
-    if (prim.length) lineChart(el, data, prim, { ...base, tip, fmtAxis: fmtP0, fmtLab: fmtP0,
-      y2: ver.canje ? { k: 'canje', color: 'var(--canje)', nombre: 'Canje', ...pct } : null });
-    else lineChart(el, data, [{ k: 'canje', color: 'var(--canje)', nombre: 'Canje' }], { ...base, tip, ...pct });
+function grafico(id, r){
+  const svg = document.getElementById("ch-"+id), W=640, H=210, pl=0, pr=62, pt=10, pb=22;
+  const s = r.serie; if(!s.length){svg.innerHTML="";return;}
+  const d0 = new Date(s[s.length-1][0]); const ini = new Date(d0); ini.setHours(11,0,0,0);
+  const fin = new Date(d0); fin.setHours(17,0,0,0);
+  const x0 = Math.min(ini.getTime(), s[0][0]), x1 = Math.max(fin.getTime(), s[s.length-1][0]);
+  let lo = Math.min(r.minimo, r.base), hi = Math.max(r.maximo, r.base);
+  const pad = (hi-lo)*0.12 || hi*0.002; lo-=pad; hi+=pad;
+  const X = t => pl + (t-x0)/(x1-x0)*(W-pl-pr), Y = v => pt + (hi-v)/(hi-lo)*(H-pt-pb);
+  const color = r.var_pts >= 0 ? "var(--up)" : "var(--down)";
+  const pts = s.map(([t,v]) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const area = `${X(s[0][0]).toFixed(1)},${H-pb} ${pts} ${X(s[s.length-1][0]).toFixed(1)},${H-pb}`;
+  let g = "";
+  for(let i=0;i<=3;i++){ const v = lo + (hi-lo)*(i+0.5)/4, y=Y(v);
+    g += `<line x1="0" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#262f3b" stroke-width="1"/>
+          <text x="${W-pr+8}" y="${y+4}">${fmt(v, v<1000?2:0)}</text>`; }
+  for(let h=11;h<=17;h++){ const t=new Date(d0); t.setHours(h,0,0,0); const x=X(t.getTime());
+    g += `<text x="${x}" y="${H-5}" text-anchor="${h==11?'start':h==17?'end':'middle'}">${h}:00</text>`; }
+  const yb = Y(r.base);
+  const [lt,lv] = s[s.length-1];
+  svg.innerHTML = `<defs><linearGradient id="gr-${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${g}
+    <line x1="0" x2="${W-pr}" y1="${yb}" y2="${yb}" stroke="#8b97a6" stroke-dasharray="4 4" stroke-width="1"/>
+    <polygon points="${area}" fill="url(#gr-${id})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(lt)}" cy="${Y(lv)}" r="3.5" fill="${color}"/>`;
+}
+
+function render(d){
+  const pill = document.getElementById("pill"), pt = document.getElementById("pilltxt");
+  const hoy = new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"});
+  const [y,m,dd] = d.fecha.split("-");
+  const esHoy = d.fecha === hoy;
+  FECHA_DATOS = d.fecha; ACT.merval = d.hora_datos ? d.hora_datos.slice(0,5) : null; estadoCintas();
+  pill.className = "pill sim";
+  pt.textContent = esHoy ? "DEMORA ~20 MIN · BYMA" : "CIERRE " + `${dd}/${m}/${y}`;
+  document.getElementById("tick").textContent = `${dd}/${m} ${d.hora_datos}`;
+
+  const avisos = [];
+  ULT = d;
+  const c = d.ccl;
+  for(const r of d.indices){
+    const id = columna(r);
+    const v = document.getElementById("val-"+id);
+    if(ultimos[id] != null && r.valor !== ultimos[id]){
+      v.classList.remove("flash-up","flash-down"); void v.offsetWidth;
+      v.classList.add(r.valor > ultimos[id] ? "flash-up" : "flash-down");
+      setTimeout(()=>v.classList.remove("flash-up","flash-down"), 60);
+    }
+    ultimos[id] = r.valor;
+    v.textContent = fmt(r.valor);
+    document.getElementById("usd-"+id).innerHTML = (r.valor_usd && c)
+      ? `US$ <b>${fmt(r.valor_usd)}</b>` + (r.var_pct_usd!=null ? ` <span class="${cls(r.var_pct_usd)}">${sg(r.var_pct_usd)}${fmt(r.var_pct_usd)}%</span>` : "") + ` &nbsp;·&nbsp; CCL GGAL <b>$ ${fmt(c.valor)}</b>`
+      : "";
+    const ve = document.getElementById("var-"+id);
+    ve.className = "var num " + cls(r.var_pts);
+    ve.textContent = `${sg(r.var_pts)}${fmt(r.var_pts)} pts   ${sg(r.var_pct)}${fmt(r.var_pct)}%`;
+    document.getElementById("met-"+id).textContent = r.metodo_txt;
+    document.getElementById("st-"+id).innerHTML =
+      `<span>Cierre ant.<b>${fmt(r.base)}</b></span><span>Máx<b>${fmt(r.maximo)}</b></span><span>Mín<b>${fmt(r.minimo)}</b></span>`;
+    grafico(id, CH[id]==="USD" ? (usdDia(r) || r) : r);
+
+    const maxAp = Math.max(...r.componentes.map(c=>Math.abs(c.aporte_pts)), 1e-9);
+    document.getElementById("tb-"+id).innerHTML = r.componentes.map(c => `
+      <tr><td class="tk">${c.ticker}</td><td class="num">${fmt(c.ultimo)}</td>
+      <td class="num ${cls(c.var_pct)}">${sg(c.var_pct)}${fmt(c.var_pct)}%</td>
+      <td class="num">${fmt(c.peso_pct)}%</td>
+      <td class="num"><div class="aporte"><span class="${cls(c.aporte_pts)}">${sg(c.aporte_pts)}${fmt(c.aporte_pts)}</span>
+        <span class="track" style="justify-content:${c.aporte_pts>=0?'flex-start':'flex-end'}"><span class="barra" style="width:${(Math.abs(c.aporte_pts)/maxAp*62).toFixed(0)}px;background:${c.aporte_pts>=0?'var(--up)':'var(--down)'}"></span></span></div></td></tr>`).join("");
+    document.getElementById("n-"+id).textContent = `${r.componentes.length} especies · ordenadas por aporte`;
+    if (r.clave === "merval") cinta("merval", r.componentes);
+
+    document.getElementById("nota-"+id).textContent = (r.avisos||[]).join(" ");
+    if(r.sin_precio.length) avisos.push(`<b>${r.nombre}:</b> sin precio para ${r.sin_precio.join(", ")}.`);
   }
+  document.getElementById("avisos").innerHTML = avisos.map(a=>`<div class="aviso">${a}</div>`).join("");
+}
 
-  function renderHoy(sh) {
-    estadoHoy(sh);
-    const dom = [new Date(Date.UTC(2000, 0, 1, 10, 30)), new Date(Date.UTC(2000, 0, 1, 17, 0))];
-    const hhmm = (d) => d.toISOString().slice(11, 16);
-    const vacio = state.hoyMsg || 'Todavía no hay precios del día. Se cargan solos a partir de las 10:30.';
-    grafico(document.getElementById('ch-hoy'), sh, state.ver.hoy, { xDomain: dom, tickFmt: hhmm, vacio, height: 320,
-      titulo: (d) => (d.operado ? 'Operado ' + d.hhmm + ' hs · tomado ' + d.toma : d.hhmm + ' hs'),
-      aria: 'Dólar MEP, cable y canje de hoy, cada 2 minutos' });
-  }
+document.getElementById("main").addEventListener("click", e=>{
+  const b=e.target.closest(".ctrl.mini button"); if(!b) return;
+  const g=b.parentElement; CH[g.dataset.id]=b.dataset.m;
+  g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  if(ULT) render(ULT);
+});
+async function ciclo(){
+  try{ const r = await fetch("data/latest.json?t="+Date.now(),{cache:"no-store"}); render(await r.json()); }
+  catch(e){ const p=document.getElementById("pill"); p.className="pill off"; document.getElementById("pilltxt").textContent="SIN DATOS"; }
+}
+ciclo(); setInterval(ciclo, 60000);
 
-  function cards(s, sh) {
-    const set = (id, txt, cls) => { const e = document.getElementById(id); e.textContent = txt; e.className = cls || e.className.split(' ')[0]; };
-    const lastOf = (k) => { for (let i = s.length - 1; i >= 0; i--) if (s[i][k] != null) return i; return -1; };
-    const prevOf = (k, i) => { for (let j = i - 1; j >= 0; j--) if (s[j][k] != null) return j; return -1; };
-    const ultDiario = s.length ? s[s.length - 1].fecha : '';
-    const usarHoy = sh.length && sh[0].fecha > ultDiario;
-    // Variación en negrita: verde si sube, rojo si baja
-    const pintar = (dEl, pre, vari, signo, post) => {
-      dEl.className = 'd';
-      dEl.replaceChildren(pre);
-      if (vari == null) return;
-      const b = document.createElement('span');
-      b.className = 'var' + (signo > 0 ? ' pos' : signo < 0 ? ' neg' : '');
-      b.textContent = (signo > 0 ? '▲ ' : signo < 0 ? '▼ ' : '') + vari;
-      dEl.append(' · ', b, post);
-    };
-    const variacion = (k, a, b) => {
-      if (k === 'canje') { const pb = Math.round((a - b) * 10000); return [(pb > 0 ? '+' : '') + pb + ' pb', pb]; }
-      const v = a / b - 1; return [(v > 0 ? '+' : '') + fmtPct(v), v];
-    };
-    // Acumulado del año: contra el último cierre del año anterior
-    const ytd = (k, valor, fecha) => {
-      const yEl = document.getElementById('y-' + k), anio = fecha.slice(0, 4);
-      let b = -1;
-      for (let x = s.length - 1; x >= 0; x--) if (s[x].fecha < anio + '-01-01' && s[x][k] != null) { b = x; break; }
-      if (b < 0) { yEl.textContent = ' '; return; }
-      const [t, sg] = variacion(k, valor, s[b][k]);
-      pintar(yEl, 'YTD', t, sg, '');
-    };
-    [['mep', fmtP], ['ccl', fmtP], ['canje', fmtPct]].forEach(([k, f]) => {
-      const dEl = document.getElementById('d-' + k);
-      if (usarHoy) {
-        const h = [...sh].reverse().find((r) => r[k] != null), i = lastOf(k);
-        if (h) {
-          document.getElementById('c-' + k).textContent = f(h[k]);
-          const pre = 'Hoy ' + h.hhmm;
-          if (i >= 0) { const [t, sg] = variacion(k, h[k], s[i][k]); pintar(dEl, pre, t, sg, ''); }
-          else pintar(dEl, pre);
-          ytd(k, h[k], h.fecha);
-          return;
+// cinta de índices (Yahoo Finance, la actualiza el bot en cada vuelta)
+async function cargarInternacional(){
+  try{
+    const d = await fetch("data/internacional.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if(!d || !d.items || !d.items.length) return;
+    const items = d.items.map((x,i)=>({ticker:x.nombre, ultimo:x.precio, var_pct:x.var_pct, peso_pct:-i, ico:ICO_INT[x.simbolo]}));
+    // primero, el MSCI Merval que calcula esta página (mismo dato que su tarjeta)
+    try{
+      const L = await fetch("data/latest.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
+      const m = L && L.indices && L.indices.find(x=>x.clave==="merval");
+      if (m && m.valor) {
+        items.unshift({ticker:"Merval", ultimo:m.valor, var_pct:m.var_pct, peso_pct:1, ico:BAND_ARG});
+        const ser = (m.serie||[]).filter(p=>p[1]!=null);
+        if (ser.length >= 2) {   // gráfico al pasar el mouse: la serie del día del propio índice
+          MERV_SERIE = {v:ser.map(p=>p[1]), t0:ser[0][0]/1000, t1:ser[ser.length-1][0]/1000, prev:m.base||null};
         }
       }
-      const i = lastOf(k), j = i >= 0 ? prevOf(k, i) : -1;
-      document.getElementById('c-' + k).textContent = i >= 0 ? f(s[i][k]) : '—';
-      if (i < 0) { dEl.textContent = ' '; document.getElementById('y-' + k).textContent = ' '; return; }
-      ytd(k, s[i][k], s[i].fecha);
-      const pre = 'Día';
-      if (j >= 0) { const [t, sg] = variacion(k, s[i][k], s[j][k]); pintar(dEl, pre, t, sg, ''); }
-      else pintar(dEl, pre);
-    });
-    oficial(s, sh, usarHoy, pintar, variacion, ytd);
-    brechas(s, sh, usarHoy);
-    tarjetaBna(s, sh, usarHoy, pintar, variacion);
-  }
+    }catch(e){}
+    document.getElementById("cinta-int").style.display = ""; ACT.int = hhmm(d.actualizado); estadoCintas();
+    cinta("int", items);
+  }catch(e){}
+}
+cargarInternacional(); setInterval(cargarInternacional, 120000);
 
-  // Mercado de cambios (mayorista): abierto de lunes a viernes de 10 a 15 hs
-  function estadoMay() {
-    const el = document.getElementById('e-may'), h = state.hoy;
-    const dia = new Date().toLocaleDateString('en-US', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short' });
-    const hora = horaBA();
-    // fin de semana, o día hábil que a las 11:30 todavía no tiene ningún dato del día (feriado): cerrado
-    const habil = !['Sat', 'Sun'].includes(dia) && !(h && h.fecha !== hoyBA() && hora >= '11:30');
-    const abierto = habil && hora >= '10:00' && hora < '15:00';
-    el.textContent = abierto ? 'Mercado abierto' : 'Mercado cerrado';
-    el.className = 'mkt ' + (abierto ? 'abierto' : 'cerrado');
-  }
-  setInterval(estadoMay, 60000);
+// cinta de ADRs argentinos (Yahoo Finance, la actualiza el bot en cada vuelta)
+async function cargarADRs(){
+  try{
+    const d = await fetch("data/adrs.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if(!d || !d.items || !d.items.length) return;
+    const items = d.items.map((x,i)=>({ticker:x.simbolo, ultimo:x.precio, var_pct:x.var_pct, peso_pct:-i}));
+    document.getElementById("cinta-adr").style.display = ""; ACT.adr = hhmm(d.actualizado); estadoCintas();
+    cinta("adr", items);
+  }catch(e){}
+}
+cargarADRs(); setInterval(cargarADRs, 120000);
 
-  // Tarjeta del oficial: último mayorista de A3 y brecha del MEP y del cable contra ese oficial
-  // Tarjeta del oficial: último mayorista de A3, variación contra el cierre anterior y acumulado del año
-  function oficial(s, sh, usarHoy, pintar, variacion, ytd) {
-    estadoMay();
-    const vEl = document.getElementById('c-may'), dEl = document.getElementById('d-may'), yEl = document.getElementById('y-may');
-    const h = state.hoy, mays = h && Array.isArray(h.puntos) ? h.puntos.filter((pt) => pt.may) : [];
-    let i = -1; for (let x = s.length - 1; x >= 0; x--) if (s[x].may != null) { i = x; break; }
-    if (mays.length && (i < 0 || h.fecha > s[i].fecha)) {
-      const ult = mays[mays.length - 1];
-      vEl.textContent = fmtP(ult.may);
-      const pre = (h.fecha === hoyBA() ? 'Hoy ' : fFecha(h.fecha) + ' ') + ult.t;
-      if (i >= 0) { const [t, sg] = variacion('may', ult.may, s[i].may); pintar(dEl, pre, t, sg, ''); }
-      else pintar(dEl, pre);
-      ytd('may', ult.may, h.fecha);
-    } else if (i >= 0) {
-      let j = -1; for (let x = i - 1; x >= 0; x--) if (s[x].may != null) { j = x; break; }
-      vEl.textContent = fmtP(s[i].may);
-      const pre = 'Día';
-      if (j >= 0) { const [t, sg] = variacion('may', s[i].may, s[j].may); pintar(dEl, pre, t, sg, ''); }
-      else pintar(dEl, pre);
-      ytd('may', s[i].may, s[i].fecha);
-    } else {
-      vEl.textContent = '—'; dEl.textContent = 'Se carga durante la rueda'; yEl.textContent = ' ';
-    }
-  }
-
-  // Tarjeta del BNA: pizarra de billetes (venta), variación contra el día anterior, acumulado del año y brechas
-  function tarjetaBna(s, sh, usarHoy, pintar, variacion) {
-    const h = state.hoy || {}, cur = h.bna, ant = h.bnaAnterior, base = h.bnaBase;
-    const tEl = document.getElementById('t-bna'), kEl = document.getElementById('k-bna'), dEl = document.getElementById('d-bna'),
-      yEl = document.getElementById('y-bna'), bEl = document.getElementById('b-bna');
-    const ref = cur || ant;
-    if (!ref) { tEl.replaceChildren(); kEl.textContent = 'Se carga durante la rueda'; dEl.textContent = yEl.textContent = bEl.textContent = ' '; return; }
-    // tabla: compra y venta del billete
-    const fila = (celdas, th) => { const tr = document.createElement('tr'); celdas.forEach((c) => { const td = document.createElement(th ? 'th' : 'td'); td.textContent = c; tr.append(td); }); return tr; };
-    tEl.replaceChildren(fila(['Compra', 'Venta'], true), fila([fmtP(ref.compra), fmtP(ref.venta)]));
-    kEl.className = 'd';
-    kEl.textContent = cur && cur.hora ? 'Actualizado ' + cur.hora : 'Al ' + fFecha(ref.fecha);
-    if (cur && ant) { const [t, sg] = variacion('bna', cur.venta, ant.venta); pintar(dEl, 'Día', t, sg, ''); }
-    else dEl.textContent = ' ';
-    if (base && ref.fecha.slice(0, 4) > base.fecha.slice(0, 4)) {
-      const [t, sg] = variacion('bna', ref.venta, base.venta); pintar(yEl, 'YTD', t, sg, '');
-    } else yEl.textContent = ' ';
-    // brecha del MEP y del cable contra la venta del BNA
-    let mep = null, ccl = null;
-    if (usarHoy) { const r = [...sh].reverse().find((x) => x.mep != null); if (r) { mep = r.mep; ccl = r.ccl; } }
-    else if (s.length) { mep = s[s.length - 1].mep; ccl = s[s.length - 1].ccl; }
-    bEl.className = 'd';
-    if (!mep) { bEl.textContent = ' '; return; }
-    const neg = (txt) => { const b = document.createElement('span'); b.className = 'var'; b.textContent = txt; return b; };
-    bEl.replaceChildren('Brecha MEP ', neg(fmtPct(mep / ref.venta - 1)), ' · CCL ', neg(fmtPct(ccl / ref.venta - 1)));
-  }
-
-  // Brecha del MEP y del cable contra el oficial, en la tarjeta de cada uno
-  function brechas(s, sh, usarHoy) {
-    const h = state.hoy, mays = h && Array.isArray(h.puntos) ? h.puntos.filter((pt) => pt.may) : [];
-    [['mep', 'bMep'], ['ccl', 'bCcl']].forEach(([k, bk]) => {
-      const el = document.getElementById('b-' + k);
-      let v = null;
-      if (usarHoy) {
-        const r = [...sh].reverse().find((x) => x[k] != null);
-        if (r) v = r[bk];
-      } else {
-        let i = -1; for (let x = s.length - 1; x >= 0; x--) if (s[x][k] != null) { i = x; break; }
-        if (i >= 0) {
-          const may = s[i].may ?? (mays.length && h.fecha === s[i].fecha ? mays[mays.length - 1].may : null);
-          if (may) v = s[i][k] / may - 1;
-        }
-      }
-      el.className = 'd';
-      if (v == null) { el.textContent = ' '; return; }
-      const b = document.createElement('span'); b.className = 'var'; b.textContent = fmtPct(v);
-      el.replaceChildren('Brecha c/ oficial ', b);
-    });
-  }
-
-  // Cursor compartido entre los dos gráficos
-  const hovers = [];
-  function setHover(t, src) { hovers.forEach((h) => h(t, h === src)); }
-
-  function lineChart(el, data, series, opts) {
-    el.replaceChildren();
-    if (!data.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = opts.vacio || 'Todavía no hay datos. Se cargan con la primera actualización automática.'; el.append(e); return null; }
-    const W = el.clientWidth, H = opts.height, narrow = W < 520;
-    const y2o = opts.y2;  // serie opcional sobre un eje secundario a la derecha
-    const conNombre = series.some((x) => x.nombre) || (y2o && y2o.nombre);
-    const m = { t: 12, r: (narrow ? 58 : 74) + (conNombre ? (narrow ? 40 : 52) : 0) + (y2o ? (narrow ? 36 : 46) : 0), b: 26, l: narrow ? 46 : 58 };
-    const x = d3.scaleUtc().domain(opts.xDomain || d3.extent(data, (d) => d.t)).range([m.l, W - m.r]);
-    const vals = data.flatMap((d) => series.map((s) => d[s.k])).filter((v) => v != null);
-    let [lo, hi] = d3.extent(vals);
-    if (opts.zero) lo = Math.min(0, lo);
-    const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.05 || 1;
-    const y = d3.scaleLinear().domain([opts.zero ? lo : lo - pad, hi + pad]).nice().range([H - m.b, m.t]);
-    let y2 = null;
-    if (y2o) {
-      const v2 = data.map((d) => d[y2o.k]).filter((v) => v != null);
-      if (v2.length) {
-        const [a2, b2] = d3.extent(v2), p2 = (b2 - a2) * 0.08 || Math.abs(b2) * 0.05 || 0.001;
-        y2 = d3.scaleLinear().domain([a2 - p2, b2 + p2]).nice().range([H - m.b, m.t]);
-      }
-    }
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
-      .attr('role', 'img').attr('aria-label', opts.aria);
-    const span = (x.domain()[1] - x.domain()[0]) / 864e5;
-    const xt = Math.max(2, Math.floor((W - m.l - m.r) / 90));
-    svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line')
-      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
-    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).ticks(xt).tickFormat(opts.tickFmt || (span > 120 ? mesCorto : diaCorto)).tickSizeOuter(0));
-    svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
-      .call(d3.axisLeft(y).ticks(5).tickFormat(opts.fmtAxis).tickSize(0)).call((g) => g.select('.domain').remove())
-      .selectAll('text').attr('dx', -4);
-    if (y2) svg.append('g').attr('class', 'axis').attr('transform', `translate(${W},0)`)
-      .call(d3.axisLeft(y2).ticks(5).tickFormat(y2o.fmtAxis).tickSize(0)).call((g) => g.select('.domain').remove())
-      .selectAll('text').style('fill', y2o.color);
-    if (opts.zero && y.domain()[0] < 0) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--axis)');
-
-    series.forEach((s) => {
-      const line = d3.line().defined((d) => d[s.k] != null).x((d) => x(d.t)).y((d) => y(d[s.k]));
-      svg.append('path').datum(data).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2)
-        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', line);
-    });
-    if (y2) {
-      const line2 = d3.line().defined((d) => d[y2o.k] != null).x((d) => x(d.t)).y((d) => y2(d[y2o.k]));
-      svg.append('path').datum(data).attr('fill', 'none').attr('stroke', y2o.color).attr('stroke-width', 1.6)
-        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('opacity', 0.9).attr('d', line2);
-    }
-    // etiqueta directa del último valor de cada serie, separadas para que no se pisen
-    const todas = series.map((s) => ({ s, sc: y, fmt: opts.fmtLab }));
-    if (y2) todas.push({ s: y2o, sc: y2, fmt: y2o.fmtLab });
-    const labs = todas.map((o) => {
-      const last = [...data].reverse().find((d) => d[o.s.k] != null);
-      return last ? { ...o, d: last, y: o.sc(last[o.s.k]) } : null;
-    }).filter(Boolean).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 15) labs[i].y = labs[i - 1].y + 15;
-    labs.forEach((l) => {
-      svg.append('circle').attr('cx', x(l.d.t)).attr('cy', l.sc(l.d[l.s.k])).attr('r', 4).attr('fill', l.s.color)
-        .attr('stroke', 'var(--surface)').attr('stroke-width', 2);
-      const lab = svg.append('text').attr('class', 'lab').attr('x', x(l.d.t) + 8).attr('y', l.y).attr('dy', '0.35em');
-      if (l.s.nombre) lab.append('tspan').attr('fill', l.s.color).style('font-weight', 700).text(l.s.nombre + ' ');
-      lab.append('tspan').text(l.fmt(l.d[l.s.k]));
-    });
-
-    // capa de hover
-    const g = svg.append('g').style('pointer-events', 'none').style('display', 'none');
-    const vline = g.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--axis)');
-    const dots = series.map((s) => g.append('circle').attr('r', 4).attr('fill', s.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2));
-    const dot2 = y2 ? g.append('circle').attr('r', 4).attr('fill', y2o.color).attr('stroke', 'var(--surface)').attr('stroke-width', 2) : null;
-    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
-    const bis = d3.bisector((d) => d.t).center;
-    function show(t, own) {
-      if (t == null || t < x.domain()[0] || t > x.domain()[1] || t < data[0].t - 6e5 || t > data[data.length - 1].t + 6e5) { g.style('display', 'none'); tip.hidden = true; return; }
-      const d = data[bis(data, t)], px = x(d.t);
-      g.style('display', null); vline.attr('x1', px).attr('x2', px);
-      series.forEach((s, i) => { if (d[s.k] == null) dots[i].attr('display', 'none'); else dots[i].attr('display', null).attr('cx', px).attr('cy', y(d[s.k])); });
-      if (dot2) { if (d[y2o.k] == null) dot2.attr('display', 'none'); else dot2.attr('display', null).attr('cx', px).attr('cy', y2(d[y2o.k])); }
-      tip.replaceChildren();
-      const b = document.createElement('b'); b.textContent = opts.titulo ? opts.titulo(d) : fFecha(d.fecha); tip.append(b);
-      opts.tip.forEach((r) => {
-        const row = document.createElement('div'), sp = document.createElement('span'), v = document.createElement('strong');
-        if (r.color) { const i = document.createElement('i'); i.style.background = r.color; sp.append(i); }
-        sp.append(r.label); v.textContent = r.fmt(d[r.k]); row.append(sp, v); tip.append(row);
+// cinta 24 horas: criptomonedas en vivo desde Binance (la pide el navegador, no depende del bot)
+const CRIPTOS = [["BTCUSDT","Bitcoin"],["ETHUSDT","Ethereum"],["SOLUSDT","Solana"],["BNBUSDT","BNB"],
+                 ["XRPUSDT","XRP"],["DOGEUSDT","Dogecoin"],["ADAUSDT","Cardano"],["USDTARS","USDT/ARS"]];
+CRIPTOS.forEach(([s,n])=>SIM_CRIPTO[n]=s);
+async function cargar24h(){
+  const q = "/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(CRIPTOS.map(c=>c[0])));
+  for (const base of ["https://data-api.binance.vision","https://api.binance.com"]) {
+    try{
+      const d = await fetch(base+q,{cache:"no-store"}).then(r=>r.ok?r.json():null);
+      if(!Array.isArray(d) || !d.length) continue;
+      const por = Object.fromEntries(d.map(x=>[x.symbol,x]));
+      const items = CRIPTOS.filter(c=>por[c[0]]).map(([s,nombre],i)=>{
+        const px = +por[s].lastPrice;
+        return {ticker:nombre, ultimo:px, var_pct:+por[s].priceChangePercent, peso_pct:-i, dec: px<1 ? 4 : 2};
       });
-      tip.hidden = !own;
-      if (!own) return;
-      const tw = tip.offsetWidth, rect = el.getBoundingClientRect();
-      const sx = px * rect.width / W;
-      tip.style.left = Math.max(0, Math.min(rect.width - tw, sx + 12 + tw > rect.width ? sx - tw - 12 : sx + 12)) + 'px';
-      tip.style.top = '8px';
-    }
-    hovers.push(show);
-    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
-      .on('pointermove', (ev) => { const [mx] = d3.pointer(ev); setHover(x.invert(mx * 1), show); })
-      .on('pointerleave', () => setHover(null, show));
-    return show;
+      document.getElementById("cinta-24h").style.display = ""; ACT["24h"] = hhmm(new Date().toISOString()); estadoCintas();
+      cinta("24h", items);
+      return;
+    }catch(e){}
   }
+}
+cargar24h(); setInterval(cargar24h, 30000);
 
-  function tabla(s) {
-    const tb = document.getElementById('tbody'); tb.replaceChildren();
-    s.slice(-15).reverse().forEach((r) => {
-      const tr = tb.insertRow();
-      [fFecha(r.fecha), fmtN(r.p), fmtN(r.d), fmtN(r.c), fmtP(r.mep), fmtP(r.ccl), fmtPct(r.canje)].forEach((c) => { tr.insertCell().textContent = c; });
-    });
+// íconos de la cinta de índices
+const BAND_ARG = '<svg viewBox="0 0 18 12"><rect width="18" height="12" rx="1.5" fill="#fff"/><rect width="18" height="4" fill="#74acdf"/><rect y="8" width="18" height="4" fill="#74acdf"/><circle cx="9" cy="6" r="1.3" fill="#f6b40e"/></svg>';
+const BAND_USA = '<svg viewBox="0 0 18 12"><rect width="18" height="12" rx="1.5" fill="#fff"/><rect y="0.00" width="18" height="0.92" fill="#b22234"/><rect y="1.85" width="18" height="0.92" fill="#b22234"/><rect y="3.69" width="18" height="0.92" fill="#b22234"/><rect y="5.54" width="18" height="0.92" fill="#b22234"/><rect y="7.38" width="18" height="0.92" fill="#b22234"/><rect y="9.23" width="18" height="0.92" fill="#b22234"/><rect y="11.08" width="18" height="0.92" fill="#b22234"/><rect width="7.6" height="6.46" fill="#3c3b6e"/></svg>', BAND_BRA = '<svg viewBox="0 0 18 12"><rect width="18" height="12" rx="1.5" fill="#229e45"/><path d="M9 1.6L16.2 6 9 10.4 1.8 6z" fill="#f8e509"/><circle cx="9" cy="6" r="2.6" fill="#2b49a3"/></svg>';
+const ICO_INT = {"^GSPC":BAND_USA, "^DJI":BAND_USA, "^IXIC":BAND_USA, "^VIX":'<svg viewBox="0 0 16 16"><rect width="16" height="16" rx="3.5" fill="#3a1d24"/><path d="M2.5 9.5l2.4-3 2 4.6 2.4-7 2 6 2.2-2.4" fill="none" stroke="#f0616d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', "EWZ":BAND_BRA, "^BVSP":BAND_BRA};
+// íconos de la cinta de materias primas (dibujos propios, simples)
+const lingote = (a,b,c) => `<svg viewBox="0 0 16 16"><path d="M2 12.5l2.4-6h7.2l2.4 6z" fill="${a}" stroke="${c}" stroke-width=".9" stroke-linejoin="round"/><path d="M4.4 6.5l1-2.3h5.2l1 2.3" fill="${b}" stroke="${c}" stroke-width=".9" stroke-linejoin="round"/></svg>`;
+const barril = c => `<svg viewBox="0 0 16 16"><rect x="3.5" y="1.8" width="9" height="12.4" rx="2.4" fill="${c}"/><path d="M3.6 5.4h8.8M3.6 10.6h8.8" stroke="#0b1220" stroke-width="1.1" opacity=".55"/><ellipse cx="8" cy="2.6" rx="3.6" ry=".8" fill="#ffffff" opacity=".25"/></svg>`;
+const ICO_MAT = {
+  "GC=F": lingote("#f2c14e","#f7d777","#9a6b10"),
+  "SI=F": lingote("#c9d1d9","#e6ebf0","#6e7681"),
+  "HG=F": lingote("#d9824a","#eca274","#8a4a22"),
+  "CL=F": barril("#3a8dde"),
+  "BZ=F": barril("#2fbf71"),
+  "NG=F": `<svg viewBox="0 0 16 16"><path d="M8 1.5c.6 2.4 4.3 4.3 4.3 8.2A4.3 4.3 0 0 1 3.7 9.7c0-2 1.2-3.1 2-3.9.1 1.3.7 2.1 1.4 2.3C7 6.1 7.2 3.6 8 1.5z" fill="#4aa3ff"/><path d="M8 8.2c.3 1 1.9 1.7 1.9 3.3a1.9 1.9 0 0 1-3.8 0c0-.9.6-1.4 1-1.8.1.5.3.8.6.9-.1-.9 0-1.7.3-2.4z" fill="#bfe0ff"/></svg>`,
+  "ZS=F": `<svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="5.6" ry="4.4" transform="rotate(-30 8 8)" fill="#c8b06a"/><ellipse cx="6.4" cy="9" rx="1.6" ry="1.3" fill="#a88f45"/><ellipse cx="9.6" cy="7" rx="1.6" ry="1.3" fill="#a88f45"/></svg>`,
+  "ZC=F": `<svg viewBox="0 0 16 16"><path d="M8 1.5c2 0 3 2.6 3 6.2S10 14.5 8 14.5 5 11.3 5 7.7 6 1.5 8 1.5z" fill="#f2c14e"/><path d="M6.6 4v8.5M8 3v10.5M9.4 4v8.5" stroke="#c99a1e" stroke-width=".8"/><path d="M5 14.5C3 11 3.2 7 4 5.5c.8 3 2 6 4 9zM11 14.5c2-3.5 1.8-7.5 1-9-.8 3-2 6-4 9z" fill="#5fae4a"/></svg>`,
+  "ZW=F": `<svg viewBox="0 0 16 16"><path d="M8 15V4" stroke="#d9b45a" stroke-width="1.1"/><g fill="#e8c56b"><ellipse cx="6.6" cy="5" rx="1.1" ry="1.9" transform="rotate(-25 6.6 5)"/><ellipse cx="9.4" cy="5" rx="1.1" ry="1.9" transform="rotate(25 9.4 5)"/><ellipse cx="6.6" cy="8" rx="1.1" ry="1.9" transform="rotate(-25 6.6 8)"/><ellipse cx="9.4" cy="8" rx="1.1" ry="1.9" transform="rotate(25 9.4 8)"/><ellipse cx="6.6" cy="11" rx="1.1" ry="1.9" transform="rotate(-25 6.6 11)"/><ellipse cx="9.4" cy="11" rx="1.1" ry="1.9" transform="rotate(25 9.4 11)"/><ellipse cx="8" cy="2.6" rx="1" ry="1.7"/></g></svg>`,
+};
+// nombres cortos (por si el archivo de datos todavía trae los nombres viejos)
+const CORTO_MAT = {"Petróleo WTI":"WTI", "Petróleo Brent":"Brent", "Gas natural":"Gas"};
+// cinta de materias primas (Yahoo Finance, la actualiza el bot en cada vuelta; granos en US$/tn)
+async function cargarMaterias(){
+  try{
+    const d = await fetch("data/materias.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if(!d || !d.items || !d.items.length) return;
+    const items = d.items.map((x,i)=>({ticker:CORTO_MAT[x.nombre]||x.nombre, ultimo:x.precio, var_pct:x.var_pct, peso_pct:-i, dec: x.precio<10 ? 3 : 2, ico:ICO_MAT[x.simbolo]}));
+    document.getElementById("cinta-mat").style.display = ""; ACT.mat = hhmm(d.actualizado); estadoCintas();
+    cinta("mat", items);
+  }catch(e){}
+}
+cargarMaterias(); setInterval(cargarMaterias, 120000);
+// ---------------- histórico ----------------
+const H = {series:{}, ccl:[], mon:"ARS", ind:"merval", tipo:"velas", per:"D", rango:"1A", log:true, vista:null, d:[], geo:null};
+const NOM = {merval:"MSCI Merval", rofex20:"Rofex 20"};
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fF = s => { const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; };
+const dec = v => Math.abs(v)<10 ? 2 : Math.abs(v)<1000 ? 1 : 0;
+
+async function cargarHist(){
+  try{
+    const txt = await fetch(`data/ccl_ggal_historico.csv?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.text());
+    H.ccl = txt.trim().split(/\r?\n/).slice(1).map(l=>{ const p=l.split(","); return [p[0], +p[3]]; }).filter(p=>p[1]>0);
+  }catch(e){}
+  for (const k of ["merval","rofex20"]) {
+    try{
+      const txt = await fetch(`data/${k}_historico.csv?t=${Date.now()}`,{cache:"no-store"}).then(r=>r.text());
+      let prev = null;
+      H.series[k] = txt.trim().split(/\r?\n/).slice(1).map(l=>{
+        const [f,o,h,lo,c,serie=""] = l.split(","); const C=+c;
+        const real = o!=="" && h!=="" && lo!=="";
+        const O = real ? +o : (prev ?? C);
+        const p = {f, t: Date.parse(f+"T12:00:00-03:00"), o:O, h: real ? +h : Math.max(O,C), l: real ? +lo : Math.min(O,C), c:C, real, msci: serie.startsWith("MSCI")};
+        prev = C; return p;
+      }).filter(p=>p.c>0);
+    }catch(e){}
   }
-
-  function render() {
-    const s = serie(), v = recorte(s), sh = serieHoy();
-    document.getElementById('ultimo').textContent = s.length ? 'Último cierre: ' + fFecha(s[s.length - 1].fecha) + '.' : '';
-    cards(s, sh);
-    hovers.length = 0;
-    renderHoy(sh);
-    grafico(document.getElementById('ch-precios'), v, state.ver.hist, { height: 380, aria: 'Dólar MEP, cable y canje por rueda' });
-    tabla(s);
+  prepararHist(false);
+}
+function aUSD(serie){
+  const c=H.ccl; if(!c.length) return [];
+  const out=[]; let j=0, ult=null;
+  for(const p of serie){
+    while(j<c.length && c[j][0]<=p.f){ ult=c[j][1]; j++; }
+    if(!ult) continue;
+    out.push({...p, o:p.o/ult, h:p.h/ult, l:p.l/ult, c:p.c/ult});
   }
-
-  function seg(id, key) {
-    document.querySelectorAll('#' + id + ' button').forEach((b) => b.addEventListener('click', () => {
-      state[key] = b.dataset.v;
-      document.querySelectorAll('#' + id + ' button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-      render();
-    }));
+  return out;
+}
+function periodoAuto(){ return {"1M":"D","6M":"D","1A":"D","3A":"S","5A":"S","TODO":"M"}[H.rango]; }
+function periodo(){ return H.per==="A" ? (H.tipo==="velas" ? periodoAuto() : "D") : H.per; }
+function agrupar(d, per){
+  if(per==="D") return d.map(p=>({...p}));
+  const out=[]; let cur=null, key=null;
+  for(const p of d){
+    const f=new Date(p.t);
+    const k = per==="M" ? f.getFullYear()*100+f.getMonth() : Math.floor((p.t - 3*864e5)/(7*864e5));
+    if(k!==key){ if(cur) out.push(cur); key=k; cur={...p}; }
+    else { cur.h=Math.max(cur.h,p.h); cur.l=Math.min(cur.l,p.l); cur.c=p.c; cur.f2=p.f; cur.t=p.t; cur.msci=p.msci; }
   }
-  seg('bono', 'bono'); seg('rango', 'rango');
+  if(cur) out.push(cur); return out;
+}
 
-  // Botones para mostrar u ocultar cada serie (siempre queda al menos una)
-  [['ver-hoy', 'hoy'], ['ver-hist', 'hist']].forEach(([id, cual]) => {
-    document.querySelectorAll('#' + id + ' button').forEach((b) => b.addEventListener('click', () => {
-      const ver = state.ver[cual], k = b.dataset.k;
-      if (ver[k] && Object.values(ver).filter(Boolean).length === 1) return;
-      ver[k] = !ver[k];
-      b.setAttribute('aria-pressed', String(ver[k]));
-      render();
-    }));
+// ---- datos + vista
+function prepararHist(resetVista){
+  const per = periodo();
+  const base = H.mon==="USD" ? aUSD(H.series[H.ind]||[]) : (H.series[H.ind]||[]);
+  H.d = agrupar(base, per);
+  if(resetVista || !H.vista || H.vista.n!==H.d.length) vistaRango();
+  dibujarHist();
+}
+function vistaRango(){
+  const d=H.d, n=d.length; if(!n){ H.vista=null; return; }
+  let i0=0;
+  if(H.rango!=="TODO"){
+    const ini=new Date(d[n-1].t);
+    ({ "1M":()=>ini.setMonth(ini.getMonth()-1), "6M":()=>ini.setMonth(ini.getMonth()-6), "1A":()=>ini.setFullYear(ini.getFullYear()-1),
+       "3A":()=>ini.setFullYear(ini.getFullYear()-3), "5A":()=>ini.setFullYear(ini.getFullYear()-5) })[H.rango]();
+    i0 = Math.max(0, d.findIndex(p=>p.t>=ini.getTime()));
+  }
+  H.vista={i0, i1:n-1, n};
+}
+
+// ---- dibujo
+function dibujarHist(){
+  const svg=document.getElementById("hchart"), d=H.d; if(!H.vista || d.length<2){ svg.innerHTML=""; return; }
+  const {i0,i1}=H.vista, nV=i1-i0+1;
+  const W = Math.round(svg.getBoundingClientRect().width)||1200, Hh=340, pl=8, pr=82, pt=14, pb=24;
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
+  const velas = H.tipo==="velas", per=periodo();
+  const cw=(W-pl-pr)/nV, X=i=>pl+(i-i0+0.5)*cw;
+  // escala Y con lo visible (precio + medias activas)
+  let lo0=Infinity, hi0=-Infinity;
+  for(let i=i0;i<=i1;i++){ const p=d[i]; lo0=Math.min(lo0, velas?p.l:p.c); hi0=Math.max(hi0, velas?p.h:p.c);
+  }
+  const tr=v=>H.log?Math.log(v):v, itr=u=>H.log?Math.exp(u):u;
+  let lo=tr(lo0), hi=tr(hi0); const pad=(hi-lo)*0.07||Math.abs(hi)*0.01||1; lo-=pad; hi+=pad;
+  const Y=v=>pt+(hi-tr(v))/(hi-lo)*(Hh-pt-pb), Yinv=y=>itr(hi-(y-pt)/(Hh-pt-pb)*(hi-lo));
+  H.geo={W,Hh,pl,pr,pt,pb,cw,X,Y,Yinv,i0,i1};
+  // grilla Y
+  let g=""; const ticks=[]; const vmin=itr(lo), vmax=itr(hi);
+  const redondos=()=>{ const raw=(vmax-vmin)/5, p=10**Math.floor(Math.log10(raw)), n=raw/p, st=(n<1.5?1:n<3?2:n<7?5:10)*p; for(let v=Math.ceil(vmin/st)*st; v<=vmax; v+=st) ticks.push(v); };
+  if(H.log && Math.log10(vmax/vmin)>1.2){ const e0=Math.floor(Math.log10(vmin)), e1=Math.ceil(Math.log10(vmax)), mult=(e1-e0)>3?[1]:[1,2,5];
+    for(let e=e0;e<=e1;e++) for(const m of mult){ const v=m*10**e; if(v>=vmin&&v<=vmax) ticks.push(v); } } else redondos();
+  for(const v of ticks){ const y=Y(v); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#262f3b"/><text x="${W-pr+8}" y="${y+4}">${fmt(v,dec(vmax))}</text>`; }
+  g += ejeX(d,i0,i1,X,pt,Hh-pb,Hh-6);
+  if(H.ind==="merval"){ const iT=d.findIndex(p=>p.msci); if(iT>i0 && iT<=i1){ const x=X(iT)-cw/2; g+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${Hh-pb}" stroke="#d6a84b" stroke-dasharray="3 4" opacity=".7"/><text x="${x-6}" y="${pt+10}" text-anchor="end" style="fill:#d6a84b">MSCI</text>`; } }
+  // precio
+  let cuerpo="";
+  if(velas){
+    const bw=Math.max(1,cw*0.68);
+    for(let i=i0;i<=i1;i++){ const p=d[i], x=X(i), up=p.c>=p.o, col=up?"#2fbf71":"#f0524f", y1=Y(Math.max(p.o,p.c)), y2=Y(Math.min(p.o,p.c));
+      cuerpo+=`<line x1="${x}" x2="${x}" y1="${Y(p.h)}" y2="${Y(p.l)}" stroke="${col}"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${col}" stroke="${col}"/>`; }
+  } else {
+    const linea=(a,b,col)=>{ const pts=[]; for(let i=a;i<=b;i++) pts.push(X(i).toFixed(1)+","+Y(d[i].c).toFixed(1)); return pts.length>1?`<polyline points="${pts.join(" ")}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>`:""; };
+    if(H.ind==="merval"){ const iT=d.findIndex(p=>p.msci);
+      if(iT<0||iT>i1) cuerpo=linea(i0,i1,"#5b8def"); else if(iT<=i0) cuerpo=linea(i0,i1,"#d6a84b"); else cuerpo=linea(i0,iT,"#5b8def")+linea(iT,i1,"#d6a84b"); }
+    else cuerpo=linea(i0,i1,"#5b8def");
+  }
+  svg.innerHTML = `<defs><clipPath id="hclip"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${Hh-pt-pb}"/></clipPath></defs>`
+    + g + `<g clip-path="url(#hclip)">${cuerpo}</g>`
+    + `<line id="hx" y1="${pt}" y2="${Hh-pb}" stroke="#8b97a6" opacity="0"/><line id="hy" x1="${pl}" x2="${W-pr}" stroke="#8b97a6" stroke-dasharray="2 3" opacity="0"/>`
+    + `<rect id="hytag" width="${pr-4}" height="18" rx="3" fill="#2a3442" opacity="0"/><text id="hytxt" fill="#e6edf3" opacity="0"></text>`;
+  dibujarNav();
+  // textos
+  const PER={D:"diarias",S:"semanales",M:"mensuales"}[per];
+  document.getElementById("htit").textContent = `Histórico ${NOM[H.ind]}` + (H.mon==="USD"?" en dólares (CCL GGAL)":"") + (velas?` · velas ${PER}`:"");
+  const a=d[i0], b=d[i1]; let mx=a, mn=a; for(let i=i0;i<=i1;i++){ if(d[i].c>mx.c) mx=d[i]; if(d[i].c<mn.c) mn=d[i]; }
+  const vr=(b.c/a.c-1)*100;
+  document.getElementById("hstats").innerHTML=`<span>Último visible<b>${fmt(b.c)}</b> (${fF(b.f2||b.f)})</span><span>Variación en pantalla<b class="${cls(vr)}">${sg(vr)}${fmt(vr)}%</b></span><span>Máx<b>${fmt(mx.c)}</b> (${fF(mx.f)})</span><span>Mín<b>${fmt(mn.c)}</b> (${fF(mn.f)})</span><span>${nV} ${per==="D"?"ruedas":per==="S"?"semanas":"meses"}</span>`;
+  let ley="";
+  if(H.mon==="USD") ley+=`<span>En dólares: cada valor dividido por el CCL de GGAL del mismo día (GGAL local × 10 / ADR)</span>`;
+  if(velas) ley+=`<span><i style="background:#2fbf71"></i>Sube</span><span><i style="background:#f0524f"></i>Baja</span><span>Antes de ${H.ind==="merval"?"2021":"12/2026"}, velas armadas solo con cierres diarios (sin mechas)</span>`;
+  else if(H.ind==="merval") ley+=`<span><i style="background:#5b8def"></i>S&amp;P Merval reescalado (cierre 16/10/2026 = 100.000)</span><span><i style="background:#d6a84b"></i>MSCI Merval (desde 19/10/2026)</span>`;
+  else ley+=`<span><i style="background:#5b8def"></i>Rofex 20 (serie oficial de A3 Mercados; base ajustada en 10/2023)</span>`;
+  document.getElementById("hley").innerHTML=ley;
+  document.getElementById("hayuda").textContent = "Ruedita o + / −: zoom · Arrastrar: mover · Doble clic: restablecer · Abajo: elegí el período";
+  document.getElementById("hchart").style.cursor = "grab";
+}
+// ---- zoom: fija la ventana visible [a,b] dentro de los datos
+const MIN_VELAS = 8;
+function fijarVista(a, b){
+  const n=H.d.length; if(!n) return;
+  let ancho=Math.max(Math.min(MIN_VELAS,n), Math.min(n, Math.round(b-a+1)));
+  a=Math.round(a); a=Math.max(0, Math.min(n-ancho, a));
+  H.vista={...H.vista, i0:a, i1:a+ancho-1};
+}
+function zoomEn(centro, factor){  // centro: índice que queda quieto en pantalla
+  if(!H.vista) return; const {i0,i1}=H.vista, ancho=i1-i0+1;
+  const nuevo=ancho*factor, k=(centro-i0)/ancho;
+  fijarVista(centro-k*nuevo, centro-k*nuevo+nuevo-1);
+}
+// ---- navegador: toda la serie abajo, con la ventana visible para arrastrar
+function dibujarNav(){
+  const svg=document.getElementById("hnav"), d=H.d; if(!svg) return;
+  if(!H.vista || d.length<2){ svg.innerHTML=""; return; }
+  const W=Math.round(svg.getBoundingClientRect().width)||1200, Hn=58, pl=8, pr=82, pt=4, pb=16, n=d.length;
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hn}`);
+  const tr=v=>H.log?Math.log(v):v; let lo=Infinity, hi=-Infinity;
+  for(const p of d){ lo=Math.min(lo,tr(p.c)); hi=Math.max(hi,tr(p.c)); }
+  const X=i=>pl+i/(n-1)*(W-pl-pr), Y=v=>pt+(hi-tr(v))/((hi-lo)||1)*(Hn-pt-pb);
+  const paso=Math.max(1,Math.floor(n/600)); let pts=[]; for(let i=0;i<n;i+=paso) pts.push(X(i).toFixed(1)+","+Y(d[i].c).toFixed(1));
+  pts.push(X(n-1).toFixed(1)+","+Y(d[n-1].c).toFixed(1));
+  const {i0,i1}=H.vista, xa=X(i0), xb=X(i1);
+  let anios=""; let ultX=-1e9;
+  for(let i=1;i<n;i++){ const a=new Date(d[i-1].t).getFullYear(), b=new Date(d[i].t).getFullYear();
+    if(a!==b){ const x=X(i); if(x-ultX>40){ anios+=`<text x="${x}" y="${Hn-3}" text-anchor="middle">${b}</text>`; ultX=x; } } }
+  H.nav={W,pl,pr,n,X};
+  svg.innerHTML = `<rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${Hn-pt-pb}" rx="4" fill="#1b222c"/>`
+    + `<polyline points="${pts.join(" ")}" fill="none" stroke="#5b8def" stroke-width="1.1" opacity=".8"/>`
+    + `<rect x="${pl}" y="${pt}" width="${Math.max(0,xa-pl)}" height="${Hn-pt-pb}" fill="#0d1117" opacity=".55"/>`
+    + `<rect x="${xb}" y="${pt}" width="${Math.max(0,W-pr-xb)}" height="${Hn-pt-pb}" fill="#0d1117" opacity=".55"/>`
+    + `<rect id="nwin" x="${xa}" y="${pt}" width="${Math.max(2,xb-xa)}" height="${Hn-pt-pb}" fill="#d6a84b" fill-opacity=".08" stroke="#d6a84b" stroke-opacity=".7" style="cursor:grab"/>`
+    + `<rect x="${xa-3}" y="${pt+(Hn-pt-pb)/2-9}" width="6" height="18" rx="2" fill="#d6a84b" style="cursor:ew-resize"/>`
+    + `<rect x="${xb-3}" y="${pt+(Hn-pt-pb)/2-9}" width="6" height="18" rx="2" fill="#d6a84b" style="cursor:ew-resize"/>` + anios;
+}
+(function(){
+  const svg=document.getElementById("hnav"); let ar=null;
+  const idx=ev=>{ const r=svg.getBoundingClientRect(), N=H.nav, x=(ev.clientX-r.left)/r.width*N.W; return (x-N.pl)/(N.W-N.pl-N.pr)*(N.n-1); };
+  svg.addEventListener("pointerdown", ev=>{
+    if(!H.vista || !H.nav) return; ev.preventDefault(); svg.setPointerCapture(ev.pointerId);
+    const i=idx(ev), {i0,i1}=H.vista, tol=(H.nav.n-1)*8/(H.nav.W-H.nav.pl-H.nav.pr);
+    if(Math.abs(i-i0)<=tol) ar={modo:"izq"}; else if(Math.abs(i-i1)<=tol) ar={modo:"der"};
+    else if(i>i0 && i<i1) ar={modo:"mover", i, i0, i1};
+    else { const ancho=i1-i0; fijarVista(i-ancho/2, i+ancho/2); ar={modo:"mover", i, i0:H.vista.i0, i1:H.vista.i1}; dibujarHist(); }
   });
-
-  let w = window.innerWidth, t;
-  window.addEventListener('resize', () => { if (window.innerWidth === w) return; w = window.innerWidth; clearTimeout(t); t = setTimeout(render, 150); });
-
-  // Los precios del día viven en la rama "datos" del repo (no en GitHub Pages, que tarda en publicar).
-  const REPO = (() => {
-    const meta = document.querySelector('meta[name="repo"]');
-    if (meta && meta.content.trim()) return meta.content.trim();
-    const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
-    if (!m) return null;
-    const seg = location.pathname.split('/').filter(Boolean)[0];
-    return m[1] + '/' + (seg && !seg.includes('.') ? seg : m[1] + '.github.io');
-  })();
-
-  async function cargarHoy() {
-    if (!REPO) { state.hoyMsg = 'El seguimiento del día funciona con la página publicada en GitHub Pages.'; render(); return; }
-    const fuentes = [
-      [`https://api.github.com/repos/${REPO}/contents/intradia/hoy.json?ref=datos`, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-cache' }],
-      [`https://raw.githubusercontent.com/${REPO}/datos/intradia/hoy.json?v=${Date.now()}`, { cache: 'no-store' }]
-    ];
-    for (const [url, op] of fuentes) {
-      try {
-        const r = await fetch(url, op);
-        if (r.status === 404) { state.hoyMsg = 'Todavía no hay precios del día: se cargan con la primera rueda después de activar el workflow.'; break; }
-        if (!r.ok) continue;
-        const j = await r.json();
-        const cambio = !state.hoy || j.actualizado !== state.hoy.actualizado;
-        state.hoy = j; state.hoyMsg = '';
-        if (cambio) render(); else estadoHoy(serieHoy());
-        return;
-      } catch (e) { /* probar la siguiente fuente */ }
-    }
-    render();
-  }
-  cargarHoy();
-  setInterval(() => { if (!document.hidden) cargarHoy(); }, 120000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarHoy(); });
-
-  const v = Date.now();
-  fetch('data/series.json?v=' + v, { cache: 'no-store' }).then((r) => r.json())
-    .then((j) => { state.filas = Array.isArray(j) ? j : []; render(); })
-    .catch(() => { state.filas = []; render(); });
-  fetch('data/status.json?v=' + v, { cache: 'no-store' }).then((r) => r.json()).then((s) => {
-    if (s.actualizado) document.getElementById('actualizado').textContent = new Date(s.actualizado).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' }) + ' hs';
-    const malas = Object.entries(s.fuentes || {}).filter(([, x]) => x === 'error').map(([k]) => k.toUpperCase());
-    if (malas.length) { const e = document.getElementById('errores'); e.textContent = 'En la última actualización no respondió: ' + malas.join(', ') + '. Se muestran los últimos datos disponibles.'; e.hidden = false; }
-  }).catch(() => {});
+  svg.addEventListener("pointermove", ev=>{
+    if(!ar) return; const i=idx(ev), {i0,i1}=H.vista;
+    if(ar.modo==="izq") fijarVista(Math.min(i, i1-MIN_VELAS+1), i1);
+    else if(ar.modo==="der") fijarVista(i0, Math.max(i, i0+MIN_VELAS-1));
+    else { const di=i-ar.i; fijarVista(ar.i0+di, ar.i1+di); }
+    dibujarHist();
+  });
+  const fin=()=>{ ar=null; }; svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", fin);
+  svg.addEventListener("dblclick", ()=>{ vistaRango(); dibujarHist(); });
 })();
+document.getElementById("hzoom").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b || !H.vista) return;
+  const {i0,i1}=H.vista, c=i1;   // acercar/alejar dejando fijo el último dato visible
+  if(b.dataset.z==="in") zoomEn(c, 1/1.6); else if(b.dataset.z==="out") zoomEn(c, 1.6); else vistaRango();
+  dibujarHist();
+});
+document.getElementById("hzoom").addEventListener("dblclick", e=>e.stopPropagation());
+function ejeX(d,i0,i1,X,y1,y2,yt){
+  const t0=d[i0].t, t1=d[i1].t, span=(t1-t0)/864e5; let g=""; const marcas=[];
+  for(let i=Math.max(i0,1);i<=i1;i++){ const a=new Date(d[i-1].t), b=new Date(d[i].t);
+    if(span>1500){ if(b.getFullYear()!==a.getFullYear() && (span<4000 || b.getFullYear()%2===0)) marcas.push([i,String(b.getFullYear())]); }
+    else if(span>180){ if(b.getMonth()!==a.getMonth() && (span<500 || b.getMonth()%3===0)) marcas.push([i, b.getMonth()===0?String(b.getFullYear()):`${MES[b.getMonth()]} ${String(b.getFullYear()).slice(2)}`]); }
+    else { const paso = span>60?7:span>25?3:1; if(b.getMonth()!==a.getMonth()) marcas.push([i,`${MES[b.getMonth()]} ${String(b.getFullYear()).slice(2)}`]); else if(paso<=3 && (i-i0)%paso===0) marcas.push([i,`${b.getDate()}`]); } }
+  let ultX=-1e9;
+  for(const [i,txt] of marcas){ const x=X(i); if(x-ultX<46) continue; ultX=x;
+    g+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="#1d2530"/><text x="${x}" y="${yt}" text-anchor="middle">${txt}</text>`; }
+  return g;
+}
+// ---- interacción
+(function(){
+  const svg=document.getElementById("hchart"), wrap=document.getElementById("hwrap");
+  let arr=null, pend=false;
+  const redibujar=()=>{ if(pend) return; pend=true; requestAnimationFrame(()=>{ pend=false; dibujarHist(); }); };
+  const pos=ev=>{ const r=svg.getBoundingClientRect(), G=H.geo; const x=(ev.clientX-r.left)/r.width*G.W, y=(ev.clientY-r.top)/r.height*G.Hh;
+    const i=Math.max(G.i0,Math.min(G.i1, Math.floor((x-G.pl)/G.cw)+G.i0)); return {x,y,i,p:G.Yinv(y)}; };
+  svg.addEventListener("wheel", ev=>{
+    if(!H.vista) return; ev.preventDefault();
+    const G=H.geo, {x}=pos(ev), {i0,i1}=H.vista, ancho=i1-i0+1;
+    if(Math.abs(ev.deltaX) > Math.abs(ev.deltaY)){   // trackpad de costado: mover
+      const di=ev.deltaX/(G.W-G.pl-G.pr)*ancho; fijarVista(i0+di, i1+di); redibujar(); return;
+    }
+    const centro = i0 + Math.max(0, Math.min(1, (x-G.pl)/(G.W-G.pl-G.pr)))*ancho;
+    const f = Math.exp(Math.max(-0.5, Math.min(0.5, ev.deltaY*(ev.deltaMode===1?0.05:0.0022))));
+    zoomEn(centro, f); redibujar();
+  },{passive:false});
+  svg.addEventListener("mousedown", ev=>{ if(!H.vista) return; arr={x:ev.clientX, i0:H.vista.i0, i1:H.vista.i1}; svg.style.cursor="grabbing"; });
+  window.addEventListener("mouseup", ()=>{ if(arr){ arr=null; svg.style.cursor="grab"; } });
+  window.addEventListener("mousemove", ev=>{
+    if(!arr) return; const r=svg.getBoundingClientRect(), G=H.geo;
+    const di=-(ev.clientX-arr.x)/r.width*G.W/G.cw; fijarVista(arr.i0+di, arr.i1+di); redibujar();
+  });
+  // táctil: un dedo mueve, dos dedos hacen zoom
+  let tq=null;
+  svg.addEventListener("touchstart", ev=>{ if(!H.vista) return; const t=ev.touches; tq={x:t[0].clientX, d: t.length>1?Math.abs(t[0].clientX-t[1].clientX):null, i0:H.vista.i0, i1:H.vista.i1}; },{passive:true});
+  svg.addEventListener("touchmove", ev=>{ if(!tq) return; ev.preventDefault(); const t=ev.touches, r=svg.getBoundingClientRect(), G=H.geo, n=H.d.length;
+    if(t.length>1 && tq.d){ const dd=Math.abs(t[0].clientX-t[1].clientX)||1, ancho=tq.i1-tq.i0+1, nuevo=ancho*tq.d/dd;
+      const xm=((t[0].clientX+t[1].clientX)/2-r.left)/r.width*G.W, k=Math.max(0,Math.min(1,(xm-G.pl)/(G.W-G.pl-G.pr))), c=tq.i0+k*ancho;
+      fijarVista(c-k*nuevo, c-k*nuevo+nuevo-1); }
+    else if(!tq.d){ const di=-(t[0].clientX-tq.x)/r.width*G.W/G.cw; fijarVista(tq.i0+di, tq.i1+di); }
+    redibujar(); },{passive:false});
+  svg.addEventListener("dblclick", ()=>{ vistaRango(); dibujarHist(); });
+  // cursor en cruz + tooltip
+  const tip=document.getElementById("htip");
+  svg.addEventListener("mousemove", ev=>{
+    if(arr||!H.geo) return; const G=H.geo, {x,y,i,p:precio}=pos(ev), d=H.d, q=d[i], X=G.X(i);
+    const s=k=>svg.querySelector(k);
+    s("#hx").setAttribute("x1",X); s("#hx").setAttribute("x2",X); s("#hx").setAttribute("opacity",.5);
+    s("#hy").setAttribute("y1",y); s("#hy").setAttribute("y2",y); s("#hy").setAttribute("opacity",.5);
+    s("#hytag").setAttribute("x",G.W-G.pr+2); s("#hytag").setAttribute("y",y-9); s("#hytag").setAttribute("opacity",1);
+    s("#hytxt").setAttribute("x",G.W-G.pr+7); s("#hytxt").setAttribute("y",y+4); s("#hytxt").setAttribute("opacity",1); s("#hytxt").textContent=fmt(precio,dec(precio));
+    const velas=H.tipo==="velas", per=periodo();
+    const fecha = per!=="D" ? `${fF(q.f)} – ${fF(q.f2||q.f)}` : fF(q.f);
+    const cab = H.ind==="merval" ? (q.msci?"MSCI Merval":"S&P Merval") : "Rofex 20";
+    const extra="";
+    tip.innerHTML = (velas ? `${fecha} · ${cab}<b>${fmt(q.c)}</b>A ${fmt(q.o)} · Máx ${fmt(q.h)} · Mín ${fmt(q.l)}` : `${fecha} · ${cab}<b>${fmt(q.c)}</b>`) + extra;
+    tip.style.display="block";
+    const r=svg.getBoundingClientRect(), px=X/G.W*r.width;
+    tip.style.left = (px > r.width*0.6 ? px-tip.offsetWidth-14 : px+14)+"px"; tip.style.top = "8px";
+  });
+  svg.addEventListener("mouseleave", ()=>{ tip.style.display="none"; ["#hx","#hy","#hytag","#hytxt"].forEach(k=>svg.querySelector(k)?.setAttribute("opacity",0));
+  });
+  window.addEventListener("resize", redibujar);
+})();
+document.getElementById("hctrl").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const grupo = (attr) => document.querySelectorAll(`#hctrl button[${attr}]`).forEach(x=>x.classList.toggle("on",x===b));
+  if(b.id==="hlog"){ H.log=!H.log; b.classList.toggle("on",H.log); dibujarHist(); return; }
+  if(b.dataset.mo){ H.mon=b.dataset.mo; grupo("data-mo"); prepararHist(true); }
+  else if(b.dataset.i){ H.ind=b.dataset.i; grupo("data-i"); prepararHist(true); }
+  else if(b.dataset.t){ H.tipo=b.dataset.t; grupo("data-t"); prepararHist(true); }
+  else if(b.dataset.p){ H.per=b.dataset.p; grupo("data-p"); prepararHist(true); }
+  else if(b.dataset.r){ H.rango=b.dataset.r; grupo("data-r"); prepararHist(true); }
+});
+cargarHist(); setInterval(cargarHist, 300000);
+
+// ---------------- noticias ----------------
+const N = {datos:null, tipo:"hechos", sel:new Set(), rec:false, cat:new Set()};
+// etiquetas de los hechos relevantes (según el título que publica BYMA)
+const ETIQ = {
+  RECOMPRA: {txt:"RECOMPRA", chip:"Recompras", cls:"", test:n=>!!n.recompra},
+  DIVIDENDOS: {txt:"DIVIDENDOS", chip:"Dividendos", cls:"div", test:n=>/dividend/i.test(n.titulo)},
+  BALANCE: {txt:"BALANCE", chip:"Balances", cls:"bal", test:n=>!/balances mensuales/i.test(n.titulo) && /estados? (contables|financieros)|\bbalance|reseña informativa|resultados? (trimestral|del (primer|segundo|tercer|cuarto)|correspondientes|al \d|del ejercicio|del per[ií]odo)|informa(ción)? (de )?resultados|memoria anual/i.test(n.titulo)},
+};
+const etiquetas = n => N.tipo==="hechos" ? Object.keys(ETIQ).filter(k=>ETIQ[k].test(n)) : [];
+const N_VISIBLES = 10;
+const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hace(iso){
+  const f=new Date(iso), m=(Date.now()-f)/6e4;
+  if(m<60) return `hace ${Math.max(1,Math.round(m))} min`;
+  if(m<24*60) return `hace ${Math.round(m/60)} h`;
+  const hh=f.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"America/Argentina/Buenos_Aires"});
+  if(m<48*60) return `ayer ${hh}`;
+  return f.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",timeZone:"America/Argentina/Buenos_Aires"})+" "+hh;
+}
+function pintarNoticias(){
+  const lista=document.getElementById("nlista"), fil=document.getElementById("nfil"), wrap=document.getElementById("nlwrap");
+  const todas = (N.datos && N.datos[N.tipo]) || [];
+  const tks = [...new Set(todas.map(n=>n.ticker))].sort();
+  const hay = Object.keys(ETIQ).filter(k=>todas.some(n=>etiquetas(n).includes(k)));
+  for (const t of [...N.sel]) if(!tks.includes(t)) N.sel.delete(t);
+  for (const k of [...N.cat]) if(!hay.includes(k)) N.cat.delete(k);
+  const todasOn = !N.sel.size && !N.cat.size;
+  fil.innerHTML = `<button data-tk="TODAS" class="${todasOn?'on':''}">Todas</button>`
+    + hay.map(k=>`<button data-cat="${k}" class="rec ${ETIQ[k].cls}${N.cat.has(k)?' on':''}">${ETIQ[k].chip}</button>`).join("")
+    + tks.map(t=>`<button data-tk="${t}" class="${N.sel.has(t)?'on':''}">${t}</button>`).join("");
+  const vis = todas.filter(n=>(!N.sel.size || N.sel.has(n.ticker)) && (!N.cat.size || etiquetas(n).some(k=>N.cat.has(k))));
+  const scroll = lista.scrollTop;
+  lista.innerHTML = vis.length ? vis.map(n=>{
+    let pdf = "", tip = "";
+    if (N.tipo==="hechos") {
+      const directo = /^data\/hr\//.test(n.url||""), cnv = /cnv\.gov\.ar/i.test(n.url||"");
+      pdf = `<span class="pdf">${directo ? "PDF ↗" : cnv ? "Hechos de "+n.ticker+" en CNV ↗" : "Ver en BYMA ↗"}</span>`;
+      tip = directo ? ' title="Abre el documento publicado en BYMA"'
+          : cnv ? ` title="El PDF todavía se está publicando: mientras tanto abre la página de la CNV de ${n.ticker}, filtrada por hechos relevantes"` : "";
+    }
+    const meta = N.tipo==="hechos" ? hace(n.fecha) : `${esc(n.fuente)} · ${hace(n.fecha)}`;
+    return n.url
+      ? `<a class="nitem" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer"${tip}><span class="ntk">${n.ticker}</span><span class="ntit">${etiquetas(n).map(k=>`<span class="rec ${ETIQ[k].cls}">${ETIQ[k].txt}</span>`).join("")}${esc(n.titulo)}${pdf}</span><span class="nmeta">${meta}</span></a>`
+      : `<div class="nitem"><span class="ntk">${n.ticker}</span><span class="ntit">${esc(n.titulo)}</span><span class="nmeta">${meta}</span></div>`;
+  }).join("") : `<div class="nvacio">Sin ${N.tipo==="hechos"?"hechos relevantes":"titulares"} en los últimos ${N.tipo==="hechos"?30:7} días${N.cat.size?" de "+[...N.cat].map(k=>ETIQ[k].chip.toLowerCase()).join(" o "):""}${N.sel.size?" para "+[...N.sel].join(", "):""}.</div>`;
+  // se ven las primeras 10; el resto, desplazando con la ruedita dentro del panel
+  const items = lista.querySelectorAll(".nitem");
+  lista.style.maxHeight = items.length > N_VISIBLES ? (items[N_VISIBLES].offsetTop - items[0].offsetTop) + "px" : "";
+  lista.scrollTop = scroll;
+  const fin = () => wrap.classList.toggle("mas", lista.scrollTop + lista.clientHeight < lista.scrollHeight - 4);
+  lista.onscroll = fin; fin();
+  document.getElementById("ncuenta").textContent = vis.length > N_VISIBLES ? `${vis.length} ${N.tipo==="hechos"?"hechos":"titulares"} · desplazá dentro del panel para ver más` : (vis.length ? `${vis.length} ${N.tipo==="hechos"?"hechos":"titulares"}` : "");
+  document.getElementById("nnota").textContent = N.tipo==="hechos" ? "Fuente: BYMA, últimos 30 días. Cada link abre el PDF del documento. Los más nuevos pueden tardar unos minutos en tener su PDF: mientras tanto el link lleva a la página de la empresa en la CNV." : "";
+}
+async function cargarNoticias(){
+  try{ N.datos = await fetch("data/noticias.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  pintarNoticias();
+}
+document.getElementById("nctrl").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
+  N.tipo=b.dataset.n; document.getElementById("nlista").scrollTop=0; document.querySelectorAll("#nctrl button").forEach(x=>x.classList.toggle("on",x===b)); pintarNoticias(); });
+document.getElementById("nfil").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
+  const t=b.dataset.tk;
+  if(b.dataset.cat){ const k=b.dataset.cat; N.cat.has(k) ? N.cat.delete(k) : N.cat.add(k); }
+  else if(t==="TODAS"){ N.sel.clear(); N.cat.clear(); }
+  else N.sel.has(t) ? N.sel.delete(t) : N.sel.add(t);   // se pueden elegir varias empresas
+  document.getElementById("nlista").scrollTop=0; pintarNoticias(); });
+cargarNoticias(); setInterval(cargarNoticias, 300000);
 </script>
+<div class="ctip" id="ctip"></div>
+<script src="/nav.js"></script>
 </body>
 </html>
