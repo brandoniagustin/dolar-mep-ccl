@@ -45,6 +45,8 @@ APERTURA_MAY = dt.time(10, 0)  # mercado de cambios (mayorista A3)
 FIN = dt.time(17, 25)          # la rueda cierra a las 17; con 20' de demora, el cierre llega 17:20
 DURACION_MAX = 345 * 60        # GitHub corta los jobs a las 6 h; cortamos antes y se lanza la continuación
 DIAS_GUARDADOS = 30
+FALLAS_PARA_RELANZAR = 5       # tomas seguidas sin poder conectar con BYMA (unos 10 minutos)
+MAX_RELANZAMIENTOS = 6         # por día, para no relanzar sin fin si BYMA está caído para todos
 RAMA = "datos"
 DIR = Path(os.environ.get("DATOS_DIR", "datos-worktree"))
 
@@ -276,6 +278,7 @@ def main():
             return
         time.sleep(min(60, (dt.datetime.combine(hoy, APERTURA_MAY, TZ) - ahora()).total_seconds() + 1))
 
+    fallas = 0
     while True:
         t = ahora()
         if t.time() >= FIN and not forzar:
@@ -288,9 +291,23 @@ def main():
             try:
                 precios, hora = panel()
                 dia["error"] = None
+                fallas = 0
             except Exception as e:
                 dia["error"] = f"{t:%H:%M} {e}"
                 print("BYMA:", e, flush=True)
+                fallas += 1
+                # A veces BYMA no responde a la máquina de GitHub que tocó (pasó el 14/12: toda la tarde sin conexión
+                # desde una corrida, mientras la anterior andaba bien). Se lanza una corrida nueva, que arranca en otra
+                # máquina, y esta termina.
+                if fallas >= FALLAS_PARA_RELANZAR and dia.get("relanzamientos", 0) < MAX_RELANZAMIENTOS:
+                    dia["relanzamientos"] = dia.get("relanzamientos", 0) + 1
+                    texto = json.dumps(dia, ensure_ascii=False, separators=(",", ":")) + "\n"
+                    archivo.write_text(texto, encoding="utf-8")
+                    (DIR / "intradia" / "hoy.json").write_text(texto, encoding="utf-8")
+                    publicar(f"Intradiario {hoy} {t:%H:%M} (cambio de máquina por BYMA)")
+                    print(f"BYMA sin respuesta {fallas} veces seguidas: se relanza en otra máquina.", flush=True)
+                    relanzar()
+                    break
 
         may = mayorista()
         if may is None:
