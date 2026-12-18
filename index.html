@@ -156,11 +156,37 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 /* modo noche con la misma paleta que el resto del sitio */
 :root[data-theme="dark"]{--bg:#0d1117;--surface:#151b23;--ink:#e6edf3;--ink-2:#8b97a6;--grid:#262f3b;--axis:#3a4656;--ring:rgba(255,255,255,.10)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&family=Inter:wght@300;900&display=swap" rel="stylesheet">
+<style id="cabecera-argy">
+/* cabecera común del sitio (mismo estilo que FCI) */
+:root{--acab-hi:#fff;--acab-mut:#8b97a6;--acab-txt:#e6edf3;--acab-line:#2a333f;--acab-cel:#74acdf;--acab-sombra:0 2px 10px rgba(13,17,23,.85),0 0 2px rgba(13,17,23,.9)}
+:root[data-tema=dia]{--acab-hi:#0f1720;--acab-mut:#5d6878;--acab-txt:#1b2129;--acab-line:#d9dee5;--acab-cel:#3f7fbf;--acab-sombra:none}
+.acab{position:relative;padding:12px 28px 10px;border-bottom:1px solid var(--acab-line);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.14),transparent 65%)}
+:root[data-tema=dia] .acab{background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%)}
+.acab .acab-tit,.acab .acab-der{position:relative;z-index:1}
+.acab-tit{display:flex;flex-direction:column;align-items:center}
+.acab h1.acab-h,.acab-tit h1.acab-h{margin:0;padding:0;display:flex;flex-direction:column;align-items:center;font-weight:400;font-size:inherit;line-height:normal;letter-spacing:normal;text-transform:none;gap:0;border:0;background:none}
+.acab-h .t-k{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:18px;color:var(--acab-cel);letter-spacing:.02em;text-shadow:var(--acab-sombra)}
+.acab-h .t-m{font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em;line-height:1.05;color:var(--acab-hi);text-shadow:var(--acab-sombra)}
+.acab-h .t-s{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:15px;letter-spacing:.5em;margin:4px 0 0 .5em;color:var(--acab-cel);text-shadow:var(--acab-sombra)}
+.acab-bandera{display:flex;width:120px;height:4px;margin-top:8px;border-radius:3px;overflow:hidden}
+.acab-bandera b{flex:1;background:#74acdf} .acab-bandera b:nth-child(2){background:#fff}
+:root[data-tema=dia] .acab-bandera b:nth-child(2){background:#e6eaf0}
+.acab-der{color:var(--acab-mut);font-size:12.5px;text-align:right;position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.acab-der b{color:var(--acab-txt)}
+@media (max-width:1000px){ .acab{padding:8px 16px 6px} .acab-h .t-m{font-size:22px} .acab-h .t-s{font-size:11px;letter-spacing:.35em} .acab-h .t-k{font-size:14px} .acab-bandera{margin-top:5px}
+  .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
 </head>
 <body>
+<div class="acab">
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy de</span><span class="t-m">DÓLAR MEP</span><span class="t-s">CABLE Y CANJE</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i></div>
+  
+</div>
 <div class="wrap">
   <header>
-    <h1><svg viewBox="0 0 18 12" role="img" aria-label="Bandera argentina"><rect width="18" height="12" fill="#74ACDF"/><rect y="4" width="18" height="4" fill="#fff"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg>DÓLAR MEP, CABLE Y CANJE <span aria-hidden="true">💵</span></h1>
     <p class="disc">La información es de carácter informativo y no constituye una recomendación de inversión. · Autor: @brandoniagustin</p>
     <p class="lead">Con AL30 y GD30 en BYMA: cierre de cada rueda y evolución del día cada 2 minutos. <span id="ultimo"></span></p>
   </header>
