@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-AR">
 <head>
+<script>(function(){var t="noche";try{t=localStorage.getItem("tema")||"noche"}catch(e){}var r=document.documentElement;r.setAttribute("data-tema",t);r.setAttribute("data-theme",t==="dia"?"light":"dark")})()</script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MMD2PZF5"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -150,6 +151,10 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 .toggles button i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .toggles button[aria-pressed="false"] { color: var(--ink-2); opacity: .55; text-decoration: line-through; }
 .toggles button[aria-pressed="false"] i { background: var(--axis) !important; }
+</style>
+<style id="tema-dia-noche">
+/* modo noche con la misma paleta que el resto del sitio */
+:root[data-theme="dark"]{--bg:#0d1117;--surface:#151b23;--ink:#e6edf3;--ink-2:#8b97a6;--grid:#262f3b;--axis:#3a4656;--ring:rgba(255,255,255,.10)}
 </style>
 </head>
 <body>
