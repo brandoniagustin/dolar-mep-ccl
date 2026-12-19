@@ -11,6 +11,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dólar MEP y cable</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <!-- Si usás un dominio propio, poné acá "usuario/repo" para que la página encuentre los datos del día. -->
 <meta name="repo" content="">
 <meta name="description" content="Dólar MEP, cable y canje en el día, cada 2 minutos, con el dólar oficial de A3 y la brecha. Histórico desde 2025 con AL30 y GD30. Gratis y de uso libre.">
@@ -30,7 +34,6 @@
 <meta name="twitter:description" content="El día cada 2 minutos, el dólar oficial de A3 y la brecha. Gratis y de uso libre.">
 <meta name="twitter:image" content="https://brandoniagustin.github.io/dolar-mep-ccl/preview.png">
 <meta name="author" content="Agustín Brandoni">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Crect width='18' height='12' fill='%2374ACDF'/%3E%3Crect y='4' width='18' height='4' fill='%23fff'/%3E%3Ccircle cx='9' cy='6' r='1.4' fill='%23F6B40E'/%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
 :root {
@@ -820,6 +823,8 @@ section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(
  .graf>svg{min-width:600px}
  code,.feed{word-break:break-all;white-space:normal}
  .live{white-space:normal;display:block;margin:4px 0 0}
+ div:has(> table),details:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .stats{flex-wrap:wrap;gap:8px 18px!important}
 }
 .acab--min .acab-h .t-k,.acab--min .acab-h .t-s,.acab--min .acab-bandera,.acab--min .leyenda-autor,.acab--min .acab-der{display:none!important}
 .acab--min .acab-h .t-m{font-size:20px!important}
