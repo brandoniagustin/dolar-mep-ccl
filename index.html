@@ -812,5 +812,25 @@ section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(
  });
  document.getElementById("cab-pdf").addEventListener("click",()=>window.print());
 })();</script>
+<style>/* --- celular --- */
+@media (max-width:700px){
+ main>*,.card,section,.grid2c>*,.grid>*,.kpis>*{min-width:0}
+ .acab-der{max-width:100%;padding:0 10px;box-sizing:border-box;white-space:normal}
+ .graf{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .graf>svg{min-width:600px}
+ code,.feed{word-break:break-all;white-space:normal}
+ .live{white-space:normal;display:block;margin:4px 0 0}
+}
+.acab--min .acab-h .t-k,.acab--min .acab-h .t-s,.acab--min .acab-bandera,.acab--min .leyenda-autor,.acab--min .acab-der{display:none!important}
+.acab--min .acab-h .t-m{font-size:20px!important}
+.acab--min{padding-top:6px!important;padding-bottom:6px!important}
+</style>
+<script>(function(){ // en el celular, al bajar, el título fijo se achica
+ const a=document.querySelector(".acab"); if(!a) return; let min=false, pend=false;
+ const chk=()=>{ pend=false; const m=innerWidth<=700 && (min ? scrollY>10 : scrollY>80); if(m===min) return;
+  const h0=a.offsetHeight; min=m; a.classList.toggle("acab--min",m); a.style.marginBottom=m?(h0-a.offsetHeight)+"px":"";
+  document.documentElement.style.setProperty("--cabh",a.offsetHeight+"px"); };
+ addEventListener("scroll",()=>{ if(!pend){ pend=true; requestAnimationFrame(chk); } },{passive:true}); addEventListener("resize",chk); chk();
+})();</script>
 </body>
 </html>
