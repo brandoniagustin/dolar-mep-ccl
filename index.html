@@ -181,7 +181,8 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 </style>
 <style>.aviso-legal{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.28);text-align:center;font-size:12px;line-height:1.6;max-width:980px}.aviso-legal b{font-weight:600}</style>
 <style>.leyenda-autor{margin:4px 0 0;text-align:center;font-size:12px;font-style:italic;opacity:.72;line-height:1.5}.leyenda-autor span{white-space:nowrap}
-.cab-estado{font-size:13px}
+.acab .cab-estado{position:absolute!important;right:28px;top:50%;transform:translateY(-50%);font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+@media (max-width:900px){.acab .cab-estado{position:static!important;transform:none;align-items:center;text-align:center;margin-top:6px}}
 .cab-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);color:var(--acab-txt);font-weight:600;font-size:12px;letter-spacing:.4px}
 .cab-dot{width:8px;height:8px;border-radius:50%;background:#d6a84b}
 .cab-pill.vivo .cab-dot{background:#2fbf71;animation:cabPulso 1.8s infinite}
@@ -201,7 +202,12 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
  .solo-pdf{display:block;text-align:center;font-size:11px;color:#555;margin-top:4px}
  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .card,.panel{break-inside:avoid}
-}</style>
+}
+.mep-imprimiendo #bnav,.mep-imprimiendo .controls,.mep-imprimiendo #p-tabla,.mep-imprimiendo .cab-estado{display:none!important}
+.mep-imprimiendo .acab{position:static!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important}
+.mep-imprimiendo .wrap,.mep-imprimiendo .acab{width:186mm!important;max-width:none!important;margin:0 auto!important;padding-left:0!important;padding-right:0!important}
+.mep-imprimiendo .solo-pdf{display:block}
+.mep-imprimiendo .wrap{gap:10px!important}</style>
 </head>
 <body>
 <div class="acab">
@@ -777,6 +783,17 @@ section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(
  estado(); setInterval(estado,120000);
  // Exportar PDF: hoja clara, sin barra de solapas ni botones, con la fecha del informe
  const html=document.documentElement; let titulo=null, th=null, tm=null;
+ const H=273*96/25.4-12;
+ const pzs=()=>[document.querySelector(".acab"),...["cards","p-hoy","p-precios"].map(i=>document.getElementById(i)),document.querySelector(".wrap>footer")].filter(e=>e&&e.getClientRects().length);
+ const ajustar=(els)=>{ let z=1; for(let i=0;i<4;i++){ const alto=els[els.length-1].getBoundingClientRect().bottom-els[0].getBoundingClientRect().top; const nz=Math.min(1,z*H/alto); if(Math.abs(nz-z)<0.005) break; z=nz; els.forEach(e=>{e.style.zoom=z;}); } return z; };
+ const encajar=()=>{
+  const els=pzs(), hist=document.getElementById("p-precios");
+  if(ajustar(els)>=0.65) return;               // todo en una hoja
+  els.forEach(e=>{e.style.zoom="";});
+  const i=els.indexOf(hist); if(i<0) return;
+  hist.style.breakBefore="page";              // el histórico pasa a la segunda hoja
+  ajustar(els.slice(0,i)); ajustar(els.slice(i));
+ };
  addEventListener("beforeprint",()=>{
   if(titulo!==null) return;
   titulo=document.title; th=html.getAttribute("data-theme"); tm=html.getAttribute("data-tema");
@@ -784,10 +801,12 @@ section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(
    document.getElementById("pdf-fecha").textContent="Informe al cierre del "+dmy(FECHA)+" · brandoniagustin.github.io/dolar-mep-ccl";
    html.style.setProperty("--pdf-fecha",JSON.stringify("Informe al cierre del "+dmy(FECHA))); }
   html.setAttribute("data-theme","light"); html.setAttribute("data-tema","dia");
+  html.classList.add("mep-imprimiendo"); encajar();
  });
  addEventListener("afterprint",()=>{
   if(titulo===null) return;
   document.title=titulo; titulo=null; html.style.removeProperty("--pdf-fecha");
+  html.classList.remove("mep-imprimiendo"); pzs().forEach(e=>{e.style.zoom="";}); const hh=document.getElementById("p-precios"); if(hh) hh.style.breakBefore="";
   th===null?html.removeAttribute("data-theme"):html.setAttribute("data-theme",th);
   tm===null?html.removeAttribute("data-tema"):html.setAttribute("data-tema",tm);
  });
