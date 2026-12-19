@@ -180,15 +180,37 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
   .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
 </style>
 <style>.aviso-legal{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.28);text-align:center;font-size:12px;line-height:1.6;max-width:980px}.aviso-legal b{font-weight:600}</style>
+<style>.leyenda-autor{margin:4px 0 0;text-align:center;font-size:12px;font-style:italic;opacity:.72;line-height:1.5}.leyenda-autor span{white-space:nowrap}
+.cab-estado{font-size:13px}
+.cab-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:rgba(128,128,128,.12);border:1px solid rgba(128,128,128,.3);color:var(--acab-txt);font-weight:600;font-size:12px;letter-spacing:.4px}
+.cab-dot{width:8px;height:8px;border-radius:50%;background:#d6a84b}
+.cab-pill.vivo .cab-dot{background:#2fbf71;animation:cabPulso 1.8s infinite}
+@keyframes cabPulso{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+.cab-pdf{margin-top:2px;font:inherit;font-size:12px;padding:4px 12px;border-radius:8px;border:1px solid rgba(128,128,128,.35);background:transparent;color:var(--acab-txt);cursor:pointer}
+.cab-pdf:hover{border-color:#d6a84b}
+.solo-pdf{display:none}
+@page{size:A4 portrait;margin:12mm;
+ @top-left{content:"Mercado Argy · Dólar MEP, cable y canje";font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
+ @top-right{content:var(--pdf-fecha,"");font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
+ @bottom-left{content:"brandoniagustin.github.io/dolar-mep-ccl · @brandoniagustin";font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
+ @bottom-right{content:"Página " counter(page) " de " counter(pages);font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}}
+@media print{
+ #bnav,.cab-pdf,.cab-pill,.controls,#cab-tick,.cab-estado>span:nth-child(2){display:none!important}
+ .acab{position:static!important;box-shadow:none!important;background:none!important}
+ .acab-der{position:static!important;transform:none!important;align-items:center!important;text-align:center!important;margin-top:4px}
+ .solo-pdf{display:block;text-align:center;font-size:11px;color:#555;margin-top:4px}
+ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .card,.panel{break-inside:avoid}
+}</style>
 </head>
 <body>
 <div class="acab">
-  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">DÓLAR MEP</span><span class="t-s">CABLE Y CANJE</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i></div>
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">DÓLAR MEP</span><span class="t-s">CABLE Y CANJE</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">La información es de carácter informativo y no constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p><p class="solo-pdf" id="pdf-fecha"></p></div><div class="acab-der cab-estado"><span id="cab-pill" class="cab-pill"><span class="cab-dot"></span><span id="cab-pilltxt">CARGANDO</span></span><span>Datos al <b id="cab-tick">–</b></span><button type="button" id="cab-pdf" class="cab-pdf" title="Descargar el informe en PDF">Exportar PDF</button></div>
   
 </div>
 <div class="wrap">
   <header>
-    <p class="disc">La información es de carácter informativo y no constituye una recomendación de inversión. · Autor: @brandoniagustin</p>
+    
     <p class="lead">Con AL30 y GD30 en BYMA: cierre de cada rueda y evolución del día cada 2 minutos. <span id="ultimo"></span></p>
   </header>
 
@@ -727,5 +749,49 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 <style>.acab{position:sticky;top:var(--navh,45px);z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%),var(--bg);box-shadow:0 1px 0 var(--line,rgba(128,128,128,.25))}
 section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(--cabh,140px) + 10px)}</style>
 <script>(function(){ const cab=document.querySelector(".acab"); if(!cab) return; const f=()=>{ const n=document.getElementById("bnav"), r=document.documentElement.style; r.setProperty("--navh",(n?n.offsetHeight:0)+"px"); r.setProperty("--cabh",cab.offsetHeight+"px"); }; f(); setTimeout(f,600); addEventListener("resize",f); addEventListener("load",f); })();</script>
+<script>(function(){
+ const RAW="https://raw.githubusercontent.com/brandoniagustin/dolar-mep-ccl/";
+ const pill=document.getElementById("cab-pill"), pt=document.getElementById("cab-pilltxt"), tick=document.getElementById("cab-tick");
+ const hoyBA=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"});
+ const dm=f=>f.slice(8,10)+"/"+f.slice(5,7), dmy=f=>dm(f)+"/"+f.slice(0,4);
+ let FECHA="";
+ async function estado(){
+  let h=null, st=null;
+  try{ h=await fetch(RAW+"datos/intradia/hoy.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  try{ st=await fetch("data/status.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null); }catch(e){}
+  const pts=(h&&Array.isArray(h.puntos))?h.puntos:[];
+  const hora=pts.map(p=>p.hora||"").filter(x=>/^\d{1,2}:\d{2}/.test(x)).sort().pop();
+  if(h&&h.fecha===hoyBA()&&pts.length){
+   const ahora=new Date().toLocaleTimeString("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour12:false}).slice(0,5);
+   const vivo=ahora>="10:30"&&ahora<="17:25";
+   pill.className="cab-pill"+(vivo?" vivo":""); pt.textContent=vivo?"DEMORA ~20 MIN · BYMA":"CIERRE "+dmy(h.fecha);
+   FECHA=h.fecha; tick.textContent=dm(h.fecha)+" "+(hora||"");
+  } else {
+   const f=(h&&h.fecha)||(st&&st.ultimaRueda)||"";
+   if(!f){ pt.textContent="SIN DATOS"; return; }
+   pill.className="cab-pill"; pt.textContent="CIERRE "+dmy(f); FECHA=f;
+   if(h&&h.fecha===f&&hora) tick.textContent=dm(f)+" "+hora;
+   else if(st&&st.actualizado){ const d=new Date(st.actualizado); tick.textContent=d.toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("en-GB",{timeZone:"America/Argentina/Buenos_Aires",hour12:false}); }
+  }
+ }
+ estado(); setInterval(estado,120000);
+ // Exportar PDF: hoja clara, sin barra de solapas ni botones, con la fecha del informe
+ const html=document.documentElement; let titulo=null, th=null, tm=null;
+ addEventListener("beforeprint",()=>{
+  if(titulo!==null) return;
+  titulo=document.title; th=html.getAttribute("data-theme"); tm=html.getAttribute("data-tema");
+  if(FECHA){ document.title="Dolar MEP cable y canje - informe al "+FECHA.split("-").reverse().join("-");
+   document.getElementById("pdf-fecha").textContent="Informe al cierre del "+dmy(FECHA)+" · brandoniagustin.github.io/dolar-mep-ccl";
+   html.style.setProperty("--pdf-fecha",JSON.stringify("Informe al cierre del "+dmy(FECHA))); }
+  html.setAttribute("data-theme","light"); html.setAttribute("data-tema","dia");
+ });
+ addEventListener("afterprint",()=>{
+  if(titulo===null) return;
+  document.title=titulo; titulo=null; html.style.removeProperty("--pdf-fecha");
+  th===null?html.removeAttribute("data-theme"):html.setAttribute("data-theme",th);
+  tm===null?html.removeAttribute("data-tema"):html.setAttribute("data-tema",tm);
+ });
+ document.getElementById("cab-pdf").addEventListener("click",()=>window.print());
+})();</script>
 </body>
 </html>
