@@ -24,15 +24,15 @@
 <meta property="og:site_name" content="Dólar MEP, cable y canje">
 <meta property="og:title" content="Dólar MEP, cable y canje 💵">
 <meta property="og:description" content="El día cada 2 minutos, el dólar oficial de A3 y la brecha. Histórico desde 2025 con AL30 y GD30. Gratis y de uso libre.">
-<meta property="og:url" content="https://brandoniagustin.github.io/dolar-mep-ccl/">
-<meta property="og:image" content="https://brandoniagustin.github.io/dolar-mep-ccl/preview.png">
+<meta property="og:url" content="https://mercadocontado.com.ar/dolar-mep-ccl/">
+<meta property="og:image" content="https://mercadocontado.com.ar/dolar-mep-ccl/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dólar MEP, cable y canje: gráfico con el MEP, el cable, el canje y el oficial">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dólar MEP, cable y canje 💵">
 <meta name="twitter:description" content="El día cada 2 minutos, el dólar oficial de A3 y la brecha. Gratis y de uso libre.">
-<meta name="twitter:image" content="https://brandoniagustin.github.io/dolar-mep-ccl/preview.png">
+<meta name="twitter:image" content="https://mercadocontado.com.ar/dolar-mep-ccl/preview.png">
 <meta name="author" content="Agustín Brandoni">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
@@ -196,7 +196,7 @@ footer .disc-fin { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px
 @page{size:A4 portrait;margin:12mm;
  @top-left{content:"Mercado Argy · Dólar MEP, cable y canje";font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
  @top-right{content:var(--pdf-fecha,"");font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
- @bottom-left{content:"brandoniagustin.github.io/dolar-mep-ccl · @brandoniagustin";font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
+ @bottom-left{content:"mercadocontado.com.ar/dolar-mep-ccl · @brandoniagustin";font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}
  @bottom-right{content:"Página " counter(page) " de " counter(pages);font-family:system-ui,Arial,sans-serif;font-size:8pt;color:#6b6a65}}
 @media print{
  #bnav,.cab-pdf,.cab-pill,.controls,#cab-tick,.cab-estado>span:nth-child(2){display:none!important}
@@ -801,7 +801,7 @@ section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(
   if(titulo!==null) return;
   titulo=document.title; th=html.getAttribute("data-theme"); tm=html.getAttribute("data-tema");
   if(FECHA){ document.title="Dolar MEP cable y canje - informe al "+FECHA.split("-").reverse().join("-");
-   document.getElementById("pdf-fecha").textContent="Informe al cierre del "+dmy(FECHA)+" · brandoniagustin.github.io/dolar-mep-ccl";
+   document.getElementById("pdf-fecha").textContent="Informe al cierre del "+dmy(FECHA)+" · mercadocontado.com.ar/dolar-mep-ccl";
    html.style.setProperty("--pdf-fecha",JSON.stringify("Informe al cierre del "+dmy(FECHA))); }
   html.setAttribute("data-theme","light"); html.setAttribute("data-tema","dia");
   html.classList.add("mep-imprimiendo"); encajar();
