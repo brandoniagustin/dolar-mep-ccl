@@ -203,8 +203,8 @@ def main():
             hoy_px = panel_hoy()
             previas = [f for f in sorted(por_fecha) if f < hoy.isoformat()]
             anterior = por_fecha[previas[-1]] if previas else {}
-            # Feriado: el panel muestra los precios de la rueda anterior sin cambios; no se agrega nada.
-            if hoy_px and all(anterior.get(e) == p for e, p in hoy_px.items()):
+            # Feriado: el panel viene vacío o con los precios de la rueda anterior sin cambios; no se agrega nada.
+            if not hoy_px or all(anterior.get(e) == p for e, p in hoy_px.items()):
                 print("Panel igual a la rueda anterior: parece feriado, no se agrega el día.")
             else:
                 fila = por_fecha.setdefault(hoy.isoformat(), {"fecha": hoy.isoformat()})
@@ -241,6 +241,11 @@ def main():
         for esp in ESPECIES + ["may", "bna", "bnac"]:
             f.setdefault(esp, None)
     filas = limpiar(filas)
+    # un día sin ningún precio de bonos (feriado) no es una rueda: no se guarda
+    vacias = [f["fecha"] for f in filas if not any(f.get(e) for e in ESPECIES)]
+    if vacias:
+        log(f"Días sin precios de bonos (feriados), se sacan: {', '.join(vacias)}")
+        filas = [f for f in filas if f["fecha"] not in vacias]
 
     (DATA / "series.json").write_text(json.dumps(filas, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (DATA / "status.json").write_text(json.dumps({
