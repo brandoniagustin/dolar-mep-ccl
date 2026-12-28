@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-25T22:44:57Z",
- "ultimaRueda": "2026-12-25",
+ "actualizado": "2026-12-28T20:52:58Z",
+ "ultimaRueda": "2026-12-28",
  "fuentes": {
   "al30": "ok",
   "al30d": "ok",
@@ -12,6 +12,7 @@
   "bna": "ok"
  },
  "mensajes": [
-  "2025-09-18: cable GD30 fuera de línea (1589 vs 1461), se descarta."
+  "2025-09-18: cable GD30 fuera de línea (1589 vs 1461), se descarta.",
+  "Días sin precios de bonos (feriados), se sacan: 2026-12-08, 2026-12-25"
  ]
 }
