@@ -225,9 +225,16 @@ def bna_referencias(hoy):
     return ref
 
 
+RELANZADO = False
+
+
 def relanzar():
     """Lanza otra corrida de este mismo workflow para seguir la rueda (GitHub corta cada job a las 6 h).
-    No depende de los horarios programados de GitHub, que a veces se atrasan horas."""
+    No depende de los horarios programados de GitHub, que a veces se atrasan horas o se saltean.
+    Se lanza una sola vez por corrida."""
+    global RELANZADO
+    if RELANZADO:
+        return True
     tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not tok or not repo:
         return False
@@ -236,7 +243,8 @@ def relanzar():
                           headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"},
                           json={"ref": os.environ.get("GITHUB_REF_NAME", "main")}, timeout=20)
         print("Continuación lanzada." if r.status_code == 204 else f"No se pudo lanzar la continuación: HTTP {r.status_code} {r.text[:200]}", flush=True)
-        return r.status_code == 204
+        RELANZADO = r.status_code == 204
+        return RELANZADO
     except requests.RequestException as e:
         print("No se pudo lanzar la continuación:", e, flush=True)
         return False
@@ -248,8 +256,33 @@ def podar():
         viejo.unlink()
 
 
+def proxima_rueda(hoy):
+    """Próximo día hábil (lunes a viernes) después de hoy, a las 9:30. Los feriados se detectan en el día."""
+    d = hoy + dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return dt.datetime.combine(d, dt.time(9, 30), TZ)
+
+
+def guardia(inicio, hasta):
+    """Encadenado: entre una rueda y la siguiente el bot queda esperando, en tramos de menos de 6 h (el límite de
+    GitHub). Cada tramo, antes de cortarse, lanza el siguiente; el que llega a la mañana de la próxima rueda lanza
+    una corrida nueva que toma precios. Así no depende de que GitHub largue los horarios programados (el 29/12 no
+    largó ninguno); esos horarios quedan de respaldo por si la cadena se corta."""
+    print(f"En espera hasta {hasta:%d/%m %H:%M}.", flush=True)
+    while ahora() < hasta and time.monotonic() - inicio < DURACION_MAX:
+        time.sleep(max(1, min(300, (hasta - ahora()).total_seconds(), DURACION_MAX - (time.monotonic() - inicio))))
+    relanzar()
+
+
 def main():
     inicio = time.monotonic()
+    rueda(inicio)
+    if "--forzar" not in sys.argv and not RELANZADO:
+        guardia(inicio, proxima_rueda(ahora().date()))   # terminó la rueda (o era feriado): espera la próxima
+
+
+def rueda(inicio):
     hoy = ahora().date()
     forzar = "--forzar" in sys.argv
     if hoy.weekday() >= 5 and not forzar:
