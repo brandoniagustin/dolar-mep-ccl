@@ -1,10 +1,12 @@
 name: Intradiario (cada 2 min)
 
-# Los horarios programados de GitHub a veces se atrasan horas o se saltean. Por eso:
-#  - hay varios arranques temprano a la mañana (cuando GitHub está menos cargado): el primero que salga
-#    espera hasta las 10 hs y toma precios toda la rueda; los demás quedan en espera y, si arrancan
-#    con la rueda ya terminada, salen enseguida;
-#  - antes del límite de 6 h de GitHub, la corrida lanza sola su continuación (no depende del cron).
+# Encadenado: el bot no depende de que GitHub largue los horarios programados (a veces se atrasan horas o,
+# como el 29/12, se saltean todos). Cada corrida, antes de terminar, lanza la siguiente:
+#  - durante la rueda toma precios cada 2 min y, antes del límite de 6 h de GitHub, lanza su continuación;
+#  - al cerrar (o si fue feriado) queda en espera, en tramos de menos de 6 h, hasta la mañana de la próxima rueda.
+# Los horarios de abajo quedan de respaldo, por si la cadena se corta: si la cadena está viva, GitHub los deja en
+# espera y se descartan solos.
+
 on:
   schedule:
     # GitHub usa hora UTC. Argentina = UTC-3.
