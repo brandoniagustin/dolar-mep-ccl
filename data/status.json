@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31T02:36:24Z",
+ "actualizado": "2027-01-01T01:24:38Z",
  "ultimaRueda": "2026-12-30",
  "fuentes": {
   "al30": "ok",
@@ -8,10 +8,11 @@
   "gd30": "ok",
   "gd30d": "ok",
   "gd30c": "ok",
-  "mayorista": "ok",
+  "mayorista": "error",
   "bna": "ok"
  },
  "mensajes": [
+  "Mayorista A3: 503 Server Error: Service Unavailable for url: https://api.marketdata.mae.com.ar/api/mercado/titulo/historicoforex?oTitulo=%7B%22fechaDesde%22%3A+%222025-01-01%22%2C+%22fechaHasta%22%3A+%222025-04-30%22%2C+%22codigoSegmento%22%3A+%22NoValue%22%7D",
   "2025-09-18: cable GD30 fuera de línea (1589 vs 1461), se descarta."
  ]
 }
